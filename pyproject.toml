@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{name = "Hechen Li"}, {name = "Quanlong Liu"}, {name = "Min Yuan"}, {name = "Guang Hao"}]
+authors = [{name = "Hechen Li"}, {name = "Quanlong Liu"}, {name = "Nan Yang"}, {name = "Shaobo Gao"}, {name = "Shengyu Wang"}, {name = "Nan Ma"}, {name = "Haozhe Hu"}, {name = "Jiahao Liao"}, {name = "Jiale Han"}, {name = "Zhuolin Li"}, {name = "Ruohan Bi"}, {name = "Jiaze Ma"}, {name = "Shicheng Yang"}, {name = "Jiayue Qi"}, {name = "Xianghong Wu"}, {name = "Le Wang"}, {name = "Min Yuan"}, {name = "Guang Hao"}]
 keywords = ["metabolomics", "genomic prediction", "transcriptome", "maize", "rice", "canola"]
 classifiers = [
     "Programming Language :: Python :: 3",
