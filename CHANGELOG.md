@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-26)
 
 The companion dataset is PlantMPA v1.0 (3,274 model cards). The default models folder is `PlantMPA_models_v1.0`.
 

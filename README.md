@@ -211,7 +211,7 @@ prepare --check-tools` lists what is found. `Dockerfile` and `cropmetacast.def` 
 image was built from `cropmetacast.def` as it is and the test suite and the 188-model comparison passed inside it
 (December 2026); the Docker image has not been built yet.
 
-Download `PlantMPA_models_v1.0.zip` from the companion PlantMPA v1.0 data record on Zenodo, check it against
+Download `PlantMPA_models_v1.0.zip` from the companion [PlantMPA v1.0 data record on Zenodo](https://doi.org/10.5281/zenodo.25650874), check it against
 `SHA256SUMS`, unpack it, and point the package at it:
 
 ```bash
@@ -297,4 +297,4 @@ in three slices with the test's own code and tolerance 1e-9, largest difference 
 
 ## Licence and citation
 
-The original software is licensed under MIT (see `LICENSE`). Cite the software using `CITATION.cff` and cite the PlantMPA data record. See [Data sources and access](DATA_SOURCES.md) for source studies, third-party terms and the processed inputs required for the sweet corn analysis.
+The original software is licensed under MIT (see `LICENSE`). Cite [the software](https://doi.org/10.5281/zenodo.25650854) using `CITATION.cff` and cite the PlantMPA data record. See [Data sources and access](DATA_SOURCES.md) for source studies, third-party terms and the processed inputs required for the sweet corn analysis.

@@ -3,6 +3,8 @@ message: "Please cite this software and the PlantMPA data record. Cite the origi
 title: "CropMetaCast v1.0.0: software and analysis scripts for predicting crop metabolite levels"
 type: software
 version: "1.0.0"
+doi: "10.5281/zenodo.25650854"
+date-released: 2026-12-26
 license: MIT
 repository-code: "https://github.com/CBCT-cbct/CropMetaCast"
 authors:
