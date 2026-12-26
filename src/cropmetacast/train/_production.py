@@ -95,7 +95,7 @@ def pearson_r(y_true, y_pred):
     if yt.std() < 1e-12:
         return np.nan
     if yp.std() < 1e-12:
-        return 0.0                      # constant prediction: r = 0 (Methods)
+        return 0.0                      # constant prediction: r = 0 (Methods; release v1.1)
     return float(np.corrcoef(yt, yp)[0, 1])
 
 
