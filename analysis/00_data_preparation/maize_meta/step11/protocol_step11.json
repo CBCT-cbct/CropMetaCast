@@ -1,0 +1,2322 @@
+{
+  "title": "step11: kernel large-effect loci, kernel FFA run-day L2 re-test, cross-cohort transfer (WiDiv + CUBIC), multi-trait G models, augmentation/prior review, replicate sampling",
+  "fixed_at": "2026-10-25T15:40:19",
+  "plan_artifact": "d624b539 version 21b3bbab-88bf-4826-b140-efea33eb87a9 (approved 2026-10-25)",
+  "user_request_zh": "Agreed (step 11, 5 candidates); step 11 and the following steps can proceed in parallel. Since you said it's a dataset limitation, if no new datasets can be found, can we increase our dataset through data augmentation and transfer learning, or what methods, from a machine learning or bioinformatics perspective, could increase our dataset?",
+  "user_decisions": {
+    "2026-10-25_candidates": "all five step11 candidates approved: kernel large-effect-locus models (in-fold GWAS fixed effects + GBLUP vs BayesB; external AMP SNP-set kernel merged in), kernel FFA L2 re-test with a true-vs-permuted negative control (>= 200 permutations), multi-trait G-only models (within and across tissue), replicate sampling in the resequencing plan",
+    "2026-10-25_data_expansion": "enlarge the effective dataset without new data in parallel; the lead's assessment stands: synthetic augmentation (GAN/VAE/diffusion/mixup), pseudo-labels and simulated crosses are not primary analyses (own negative evidence: early WiDiv GAN control, step5 pretraining 10/12 worse); tested instead: cross-cohort transfer (WiDiv 653 + CUBIC 390) and multi-trait borrowing; DNA language-model SNP priors and technical-noise augmentation are reviewed (task T5)",
+    "inherited": "step10 decisions: L1 stays the default label for leaf and kernel; deployed leaf G+T = Reduced_T_Gext, leaf G-only = Reduced_Gext_only (GE4_gblup_ext + GE5_rkhs_ext), kernel G-only = G_stack"
+  },
+  "seed": "20261025",
+  "threads": 8,
+  "memory_limit_gb": 8,
+  "temp_dir": "data/cubic/external/step11/tmp (set TMP/TEMP/JOBLIB_TEMP_FOLDER; R: TMPDIR and R_LIBS_USER = data/cubic/external/step11/Rlib)",
+  "environment": {
+    "maize-ml": "frozen analysis env (numpy 2.1.2, scipy 1.17.1, scikit-learn 1.9.0 as in rounds 6-8); record versions used; xlrd/openpyxl only for reading xls/xlsx; if a needed package is missing, stop and report instead of installing",
+    "R": "optional and only for T1 S1d (BGLR from the CRAN Windows binary) and T4 S4c (MegaLMM); use an existing R installation, libraries only under data/cubic\\external\\step11\\Rlib; never on C: beyond what an existing R already uses; never modify maize-ml"
+  },
+  "shared_code": {
+    "data/cubic/meta/cubic_core.py": {
+      "sha256": "f74225e1ee3435f53ebd847df5d500a43afa2c4a9feb078cb4ccaa209c3ef7dc",
+      "bytes": 15798
+    },
+    "data/cubic/meta/pipeline_core.py": {
+      "sha256": "e9d9cf3bd0be70756e3b7608edbd0d479b0c2073131fae11aded77c558fe81c7",
+      "bytes": 24746
+    },
+    "data/cubic/meta/step3/step3_common.py": {
+      "sha256": "20af8422990693918125b3ddb7c8fef93b833c2f7744f9c7d4671d6a513c383e",
+      "bytes": 14098
+    },
+    "data/cubic/meta/step4/leaf_tuning_common.py": {
+      "sha256": "eb892abd1b97b3e92f88d4a0ea22b5c9a4069e32f41dd03e0e2ebc623c8a9e85",
+      "bytes": 10958
+    },
+    "data/cubic/meta/step5/step5_common.py": {
+      "sha256": "b45a88c68d84926aee55981537136b00c2a1ab3a8b9af7596a57b6f70f12e300",
+      "bytes": 14861
+    },
+    "data/cubic/meta/step6/step6_common.py": {
+      "sha256": "648a9c2f09d5cc486bdd9ced0b1e86ed80c1d35d2c35a285864ee3c43ab047d4",
+      "bytes": 14249
+    },
+    "data/cubic/meta/step7/step7_common.py": {
+      "sha256": "cbe8dc832c4a45114c041ef150c7f80a6de3982b1c785a252643a906a9d8a0be",
+      "bytes": 23979
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/audit_checkpoints.py": {
+      "sha256": "9342c894585308c69a670107d9365616604040112ec12611119c585fd05e2df7",
+      "bytes": 908
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/check_inputs.py": {
+      "sha256": "70af816b0a0474a3b72d6986dc09523c5c6c9310b8edf4f69838deed2b4be40b",
+      "bytes": 3280
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/finalize_results.py": {
+      "sha256": "6267174c6fdd357b583a532c6a7fa53d94033ffa5826676b99ca7789eaf4b77c",
+      "bytes": 2643
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/lc_analysis.py": {
+      "sha256": "64710754fa29cf2d0dc1e88eea6a6557657e9ce0234756a7cae16aa576a44cc0",
+      "bytes": 17494
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/lc_core.py": {
+      "sha256": "c6cd7b8e6015ccd8a3a275afbb8c7b06d96235ac0136dcd252638519472a6972",
+      "bytes": 35495
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/lc_features.py": {
+      "sha256": "9cb8ecac3e2222d4a347c1a0a8244846ad47ac3e6d2c167d1037a3245114ff68",
+      "bytes": 13187
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/lc_projections.py": {
+      "sha256": "8c937071b5a281588e9c200c9ce04f4e7dd31d14f99d9175247c9a0a3bfddfcb",
+      "bytes": 14572
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/lc_report.py": {
+      "sha256": "1a1705edc787a71d7e4e8792aa706372542f554f64bc83488f7c7ae67d8bf001",
+      "bytes": 26736
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/run_curves.py": {
+      "sha256": "793be801ed92786ac37554b374ad5515bf2495155fe193e5f13660a037f0086c",
+      "bytes": 648
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/run_final_outputs.py": {
+      "sha256": "2c27d179e946e12ec98a278c304923a862ea47d9b66cf4db76270c2e609f5001",
+      "bytes": 864
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/run_pipeline.py": {
+      "sha256": "724a61b9ae1186aefbb961e67b762b5b7d56b3e95f2784ed52c55063b8b31e98",
+      "bytes": 1009
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scripts/validate_results.py": {
+      "sha256": "c5761a16886012a79475f6a99ccb767ad333658dfe2dddd54859c999907126d7",
+      "bytes": 6721
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/acquisition_qc.py": {
+      "sha256": "d09cf672e57f0543fb0bf23f5c9afbd7deafce6aae7f7cae0a71d86bd1174a94",
+      "bytes": 1615
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/audit_kernel.py": {
+      "sha256": "3334324bea09a8b02af87687336d1f148900427180f3c4e120fd49ae14763769",
+      "bytes": 6341
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/deploy_kernel.py": {
+      "sha256": "4babddfc44239fb369e435201b45c7bd5a9cdb4241b480c4e4680e32bc314661",
+      "bytes": 12705
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/finalize_kernel.py": {
+      "sha256": "a89050f3a55e642a254424cad280e6715d07d938927af1e090ee0c6a6089b2d2",
+      "bytes": 4883
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/gwas_kernel.py": {
+      "sha256": "2ab7318e56b3e2715afcc9724efc5fc21a6d5aa1038e8e83478b6083bee79822",
+      "bytes": 6790
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/heritability_kernel.py": {
+      "sha256": "68b2d92b8277cbf2675569aeb5622e335afaf5dc4b3a01e218741dfc83f6763b",
+      "bytes": 7598
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/inspect_inputs.py": {
+      "sha256": "053ef51cf2a524465f3eeb0f8e8c6431c2ebeec72f671393f315021d2c26b670",
+      "bytes": 1584
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/kernel_common.py": {
+      "sha256": "34958406ef8da80dbb8a196c8a748c1f108058c52fdeffd2fca605dc1cbef76f",
+      "bytes": 6448
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/kernel_labels.py": {
+      "sha256": "c34af59cf601ef744f8cca795fb2bfad856ab1964cd58244430fc012572dc17a",
+      "bytes": 1407
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/kernel_models.py": {
+      "sha256": "eeeb2782f08a7757b51dac3ffcb9a2a219fcce00001b5db1898b5939128ed803",
+      "bytes": 6455
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/leaf_predictors_kernel.py": {
+      "sha256": "a49c4c1a2c4db5acf3fb159ba776169b091508b80eee20c4da93ddece42f93f8",
+      "bytes": 7391
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/learning_kernel.py": {
+      "sha256": "cfad57d410505ad100abef4a2cf99d2fb9e4418f104b7479d286ee21de7e0c1c",
+      "bytes": 3886
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/predict_kernel.py": {
+      "sha256": "1f9d9a4671ad635f60946ac41037e7157102f0e8ac3de05543006320a1503fac",
+      "bytes": 5408
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/prediction_kernel.py": {
+      "sha256": "525ee453a12672e3f95b4374f27063a5fd8ee88646bf2081585c46ea78764569",
+      "bytes": 3560
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/report_kernel.py": {
+      "sha256": "06eb3a6c393fc8bb3916eee8cffe4cac1b7e313d803e27ad24633837092b8884",
+      "bytes": 26425
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/run_all.py": {
+      "sha256": "62b7de4a145236bc4734257f5beba3d532f26196633450729625d4e879a731c4",
+      "bytes": 695
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/run_remaining.py": {
+      "sha256": "a095eb85732823ecf88340d8f46c13beaf6331285b74947a600978d91751aa2a",
+      "bytes": 1329
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/setup_kernel.py": {
+      "sha256": "9f9de513548d72625647761aa188c2c75be610a2f023973e9c780d213e331480",
+      "bytes": 10693
+    },
+    "maize_project/reports/step8_20261023/kernel/scripts/statistics_kernel.py": {
+      "sha256": "1b5bccf08975cbb5857e9263c849aeb73ab505851e92141e83ebdcdc3e361d72",
+      "bytes": 14195
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_a1_reference.py": {
+      "sha256": "45e45ed039631af1829aec20cdb543d99cb39e11a92bc0e854113ecf03ac0340",
+      "bytes": 1949
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_baseline.py": {
+      "sha256": "d3c677e4730b7d77d7bc391c99e657806661e28ff1cb2048999a63a2d474b021",
+      "bytes": 5253
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_confounding.py": {
+      "sha256": "e84ba17fccc38fec88b49b930ece9f6650a05bbbf6828405b9d5fdc52ada64ca",
+      "bytes": 3881
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_data.py": {
+      "sha256": "c548c18e37cc4a4f0b3719f1b16b9d7c7ed269bc459c5f8b17585e8ca7d99bc2",
+      "bytes": 4257
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_delivery.py": {
+      "sha256": "deda5c3401a59911aef20f8977f0625232533f250962c76dbe72db872dd85b57",
+      "bytes": 4761
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_eigen_cache.py": {
+      "sha256": "74094462c9e256ab87f345150ea553531d374c728cfa756f6211b0ee398715b5",
+      "bytes": 1581
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_figures.py": {
+      "sha256": "140b9030610ea43b22a5369b249b86f01e8a331378101d6e9def2afdb544f7ad",
+      "bytes": 7677
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_final_checks.py": {
+      "sha256": "ffbe0e1fdd28ab0e9c3969afa979fa78f54342499e2f89d77fde2f8437bdfa6c",
+      "bytes": 8411
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_finish.py": {
+      "sha256": "c0e719af631d55d87a6307c7db391656e2c0d5515b69ab739b22943eb69e4524",
+      "bytes": 2532
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_heritability.py": {
+      "sha256": "de9092b4cb8380fe26dde01088b1a718e36c74ae32979261d342f1ce4db01e3c",
+      "bytes": 4885
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_l2.py": {
+      "sha256": "5b889e7391906275a662eaf087c0cf0cb8205f29178dc59817d40d3c9a5c6fe5",
+      "bytes": 10920
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_label_checks.py": {
+      "sha256": "53ef33a6aa4066ce04120e3ca8b90311f5da1a8fabc81b92e3edcffefdaa2b19",
+      "bytes": 4558
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_models.py": {
+      "sha256": "74f5a8a3aed5b2787c5ef160e2cf8be9f0da5c4a2bd878bb24779f70bfb63178",
+      "bytes": 12576
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_negative_control.py": {
+      "sha256": "10bb12c8010e8fc23fba19b63f52468465d011da960562f83dc24c0618a5e05b",
+      "bytes": 4561
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_numerical_audit.py": {
+      "sha256": "9620a1829e510b3d463c7fc2413a60daa37f41ab993ad9a20f12865e0eb3596f",
+      "bytes": 2574
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_report.py": {
+      "sha256": "317ff2e34180010cf7e84fdcc8d4f897e7193de0209419dafea577b4a32ab9e8",
+      "bytes": 12524
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_runtime.py": {
+      "sha256": "5a5c6eff258bb84ebef1b65b594cd1c399ba3d235be93df032aa153c9f91a0e0",
+      "bytes": 11999
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_statistics.py": {
+      "sha256": "5bf880a6286577cbde072eb4f921f42a55a74c6f92a31a6542578f767f19ea5f",
+      "bytes": 6241
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_verify_primary.py": {
+      "sha256": "db751767220017e3501c15e2f612212b958a7173f1471a7b679e596ef54a1d42",
+      "bytes": 3773
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_finalize.py": {
+      "sha256": "f89874d51af8a038878eeb9950a55640974035f1f5170e2f3cbabbb109a17c61",
+      "bytes": 22376
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_gates.py": {
+      "sha256": "22de46eaeec50487f126513ba960b1c9fa2706f6833764dbd65696eec9fa3c3d",
+      "bytes": 7021
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_models.py": {
+      "sha256": "d936a47b2f03fb8c79bd838889532b615a8dd18c06ccd07d9b6bc0149e18dc38",
+      "bytes": 11709
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_parse.py": {
+      "sha256": "461a0e39197ab8e0b0f3ebf67e9510ca4ee2db9134445d4a39a430dc5d2f0ac6",
+      "bytes": 5869
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_runtime.py": {
+      "sha256": "3fb762d883b78b43d6e2d868d6e2802c1b872881d69e1e5163b32b8c6188c86a",
+      "bytes": 10981
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_statistics.py": {
+      "sha256": "53636257c7372f95219cd4586f72c5618a56a42b9c16c21c14eb56f72b3b2931",
+      "bytes": 6077
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_structure.py": {
+      "sha256": "f4c27492038ce8940cccdd06767e12bcd67041b1f0993edab70ebb1d25580e31",
+      "bytes": 12891
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_variance.py": {
+      "sha256": "5ff160751d0e3d4489c24e55b3cacc31fd8babc40f8add893d2aa6b67646ad4d",
+      "bytes": 5566
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_verify_parse.py": {
+      "sha256": "8b843252a846b040d03f2bb75166b084b2ca77ca79521de3a0e6b78ede819241",
+      "bytes": 1847
+    },
+    "maize_project/reports/step10_20261024/sv_features/scripts/sv_verify_statistics.py": {
+      "sha256": "2c6b546a132216e804bce6cc7ee5d534001cb9ad0d85f20fc7febbe3f63a1207",
+      "bytes": 3577
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/amp_runtime.py": {
+      "sha256": "477e25a2f872ac72af218f2cdf28c3dc6c7717f5e7609a112f1f93757e58fdbd",
+      "bytes": 7609
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/crosscheck_sources_amp.py": {
+      "sha256": "4cce0e38fc96923ae17bc6f80a9b486f262729c21e125835f64065de8bb7a1f3",
+      "bytes": 7086
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/finalize_amp.py": {
+      "sha256": "c46038e30d527d28ceeec2c74b3344b8696301e9dc4750055eb6d629262409aa",
+      "bytes": 5673
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/fit_amp.py": {
+      "sha256": "fb7d0113903b4dea0313efb3c02e9c4681ba5de4bbee6e1e5ab62f90ae4c4388",
+      "bytes": 12425
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/independent_audit_amp.py": {
+      "sha256": "2b006a5c38951d2698a9c40e511729aad2013867f5f8dddb70074b37d0e6f83b",
+      "bytes": 11396
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/inspect_amp.py": {
+      "sha256": "3ed7225d0ca844488509512c8e3960bd8f1aa0a7448725fd19e99689760a2d8f",
+      "bytes": 1497
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/prepare_amp.py": {
+      "sha256": "855e8d4f311e1ff1a69b42d8fddac36a780a4aa6c3a513aea8552caa179e5ba9",
+      "bytes": 16307
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/report_amp.py": {
+      "sha256": "4cdb463860dfac816662148ee7793dd0effe4a65ead6bc5934095829f80deff8",
+      "bytes": 22130
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/scripts/summarize_amp.py": {
+      "sha256": "289443ba1c8a4f82a2d76ee467b06d11ef6851602d40ff72187ddc22d6c4afbe",
+      "bytes": 4916
+    },
+    "data/cubic/meta/step10/protocol_step10.json": {
+      "sha256": "da894afb6e1c0e18f3aa915853d08b93dedbf3658025ed13faaa6c67266a932c",
+      "bytes": 43868
+    },
+    "data/cubic/meta/step10/protocol_step10_addendum_T2.json": {
+      "sha256": "69734dd46c11d2bf50a9ae82a961085562923cead222dcee4a824c6c7be36f7b",
+      "bytes": 2398
+    },
+    "data/cubic/meta/step10/protocol_step10_addendum_T4.json": {
+      "sha256": "abe3d4fa30d7fe33e2f6e99cdfed834ab2a614d0da89bfd87e8af68a0473fa38",
+      "bytes": 2284
+    },
+    "data/cubic/meta/step10/protocol_step10_addendum_T4b_lcms_fix.json": {
+      "sha256": "3af1f92d968bf44320a657b722b19c6260e94cee373e60069644de575ee96ce0",
+      "bytes": 2082
+    },
+    "data/cubic/meta/step10/protocol_step10_addendum_T8_model.json": {
+      "sha256": "207194ddabebd038628362084e6958a4a2205358f33da59926d6a3b4d9d9a2d3",
+      "bytes": 5834
+    },
+    "data/cubic/meta/step10/protocol_step10_addendum_T8_search.json": {
+      "sha256": "4501a7593d41ef4e937dd68eca6913f896c5ee976f67e84e229be94625d0e47e",
+      "bytes": 5016
+    },
+    "data/cubic/meta/step4/protocol_step4.json": {
+      "sha256": "d29b43f707b8d1dbbca9342c9c197f27176cfb9570cd8d0f07ce0583b6e6e775",
+      "bytes": 8690
+    },
+    "data/cubic/meta/step5/protocol_step5.json": {
+      "sha256": "8d32d3f61bc0d3c2c65ad5f90f9b090a53f77a4d41e072dae7e4e937af372245",
+      "bytes": 12495
+    },
+    "data/cubic/meta/step6/protocol_step6.json": {
+      "sha256": "07306bce674f709830e417b5f1c359722608464f1bfa57e7e2fce3a11dd12359",
+      "bytes": 9867
+    },
+    "data/cubic/meta/step7/protocol_step7.json": {
+      "sha256": "38a1e0bba124589bcf8ac95921c27630fc92f4ec62d62b9a28b57f2f9eeda72c",
+      "bytes": 9412
+    },
+    "data/cubic/meta/step7/protocol_step7_addendum_A1.json": {
+      "sha256": "a7c47f87a7d02e25688ebc64f121deba930efc6f2a29ef31cb25fd0ff3c6cbbc",
+      "bytes": 2889
+    },
+    "data/cubic/meta/step8/protocol_step8.json": {
+      "sha256": "152e40ae7a6925d1cce771727e9dc6cd329d620d63b06ba822fef5286830a0af",
+      "bytes": 27004
+    }
+  },
+  "inputs": {
+    "genotypes_npz": {
+      "path": "data/cubic/geno/cubic_grid20kb.npz",
+      "sha256": "234e2a486f0b99f4a6d082433bd42fc98f972d980b8410d8d705834e9523e1c1",
+      "bytes": 31280816
+    },
+    "leaf_metabolome85_log2.csv": {
+      "path": "data/cubic/meta/step3/cubic_leaf_metabolome85_log2.csv",
+      "sha256": "1e7461530839eacee241d6c969d136f855ebc785115968c42c6554b5c62b9bfa",
+      "bytes": 1787812
+    },
+    "extended_lines_989.csv": {
+      "path": "data/cubic/meta/step4/extended_lines_989.csv",
+      "sha256": "714ff112aea21febc4006f0080307bec4899154c36ba49c8d1e1e73862da6b06",
+      "bytes": 168800
+    },
+    "grm_1379.npy": {
+      "path": "data/cubic/meta/step4/grm_1379.npy",
+      "sha256": "162024e5b13e5d30df2f9d1143fce7ddb57df56224fa4246abf413632fe02021",
+      "bytes": 7606692
+    },
+    "grm_1379_ids.txt": {
+      "path": "data/cubic/meta/step4/grm_1379_ids.txt",
+      "sha256": "cae9dac4405ee7535afad93f0e9d1f1b8a2bf8846b13e45d1d71e29109446a14",
+      "bytes": 11432
+    },
+    "relatedness_threshold.json": {
+      "path": "data/cubic/meta/step4/relatedness_threshold.json",
+      "sha256": "d5a50c62f3e41a47827087429790a5b352555d973b2071b3bfdbe43bb89c1c76",
+      "bytes": 212
+    },
+    "shared_T_training.npz": {
+      "path": "maize_project/reports/step4_20261009/final_models/shared_T_training.npz",
+      "sha256": "05b04e7db3b5dfd207491aac376bd5b33b5338d527a646cc15940a85d0363595",
+      "bytes": 33762456
+    },
+    "deployed_parameters_all.csv": {
+      "path": "maize_project/reports/step6_20261018/model_card/deployed_parameters_all.csv",
+      "sha256": "a7ffd12f0f11d700f13207aaab36b5605c27c8aa8ea5922e234e15832cd4ac71",
+      "bytes": 31921
+    },
+    "model_inventory.csv": {
+      "path": "maize_project/reports/step6_20261018/model_card/model_inventory.csv",
+      "sha256": "5e59d340d2824163ff1199805398a336e74bd66d5ec1898a433e3bf2976b1c2f",
+      "bytes": 262856
+    },
+    "leaf_injection_metadata.csv": {
+      "path": "maize_project/reports/step5_20261010/sucrose/cubic_leaf_injection_metadata.csv",
+      "sha256": "459a59c2a425f7e0e15f304b4a69a0985217310a2abe0855347e218f49c356e7",
+      "bytes": 237708
+    },
+    "kernel_log2.csv": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/kernel_log2.csv",
+      "sha256": "8275624b8d6587129516087508093332d62f02bac2e31fc5465770cfe29a582b",
+      "bytes": 1770510
+    },
+    "kernel_data.npz": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/kernel_data.npz",
+      "sha256": "6fbf2d826fb291b9e4e092962126fb4bad6bd97c35544424c8b6e779993dc863",
+      "bytes": 603028
+    },
+    "grm_kernel.npy": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/grm_kernel.npy",
+      "sha256": "d27cd009c689d835d74ee93a119ecd9078b7e0d9fc8e29ca3c2a12de60e86d73",
+      "bytes": 7043844
+    },
+    "partitions_kernel_random.json": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/partitions_kernel_random.json",
+      "sha256": "7a1c4adf044f42fba3fac3720ed1be34000033e21a5483615220ed9246d10851",
+      "bytes": 405306
+    },
+    "partitions_kernel_genetic.json": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/partitions_kernel_genetic.json",
+      "sha256": "b230217f4863fb69570a1c64ab957279d7a37deee522427b267699f34dfbc6a7",
+      "bytes": 405311
+    },
+    "bootstrap_weights_kernel.npy": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/bootstrap_weights_kernel.npy",
+      "sha256": "b3bae1c3367670d48db919e30ff5e92a4eded4789e86f8159994d1dca65009d5",
+      "bytes": 13270128
+    },
+    "seed_acquisition_times_QC_only.csv": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/seed_acquisition_times_QC_only.csv",
+      "sha256": "9faaed88e2e301498f238aa3d2995a1679bc8f6389613607cfe981fb8238ea61",
+      "bytes": 173721
+    },
+    "cubic85_compounds.txt": {
+      "path": "data/cubic/meta/step9/cubic85_compounds.txt",
+      "sha256": "3dd90dd04c9632045eb3f10114f5018be1bdac878a0ce786ad5f0fe4dad3dcab",
+      "bytes": 1090
+    },
+    "P-012_AMP_agri_AA_Oil.xls": {
+      "path": "data/cubic/external/step9/P-012/ZEAMAP_phenotype_AMP_agri_AA_Oil.xls",
+      "sha256": "409b3057aad4fb6f3d1420a8f8c553680974a84c88913db8c941f49deb03c39e",
+      "bytes": 803840
+    },
+    "P-012_AMP_183_known_Metabolites.xls": {
+      "path": "data/cubic/external/step9/P-012/ZEAMAP_phenotype_AMP_183_known_Metabolites.xls",
+      "sha256": "2946c37bdd710e3c930bc124054927d775369110907a605820e89eaf52a6396d",
+      "bytes": 731648
+    },
+    "amp507_on_AMPshared_grid.npz": {
+      "path": "data/cubic/external/external/aligned/amp507_on_AMPshared_grid.npz",
+      "sha256": "479eabfe98ce83d8cf3f1c10fe32f70da37e8a56e375308a7709d9785a70c54d",
+      "bytes": 5251832
+    },
+    "amp507_on_cubic_grid.npz": {
+      "path": "data/cubic/external/external/aligned/amp507_on_cubic_grid.npz",
+      "sha256": "fbeb971ceada23e0a4315afa09ab50d1f1a9d2460d3822e64674d2cb23520d74",
+      "bytes": 5194496
+    },
+    "K_amp_shared.npy": {
+      "path": "data/cubic/external/external/aligned/K_amp_shared.npy",
+      "sha256": "a4466d152ed73326e37c52e6d06fe20a6ecff88b0e089eb7b139c8f829a05612",
+      "bytes": 2056520
+    },
+    "cubic_grid_AMPshared.npz": {
+      "path": "data/cubic/external/external/aligned/cubic_grid_AMPshared.npz",
+      "sha256": "90194401441c871347af5c792ab751b6af5b411cf2e8bd996870ceb1dce75453",
+      "bytes": 13564419
+    },
+    "cubic_grid_AMPshared_alleles_v4.tsv": {
+      "path": "data/cubic/external/external/aligned/cubic_grid_AMPshared_alleles_v4.tsv",
+      "sha256": "1c95dfa1a18fa3ea3e18931bcc858fc6a3956f67c2b8a6974c5065e01f54b709",
+      "bytes": 1160598
+    },
+    "cubic_grid_alleles.tsv": {
+      "path": "data/cubic/external/external/aligned/cubic_grid_alleles.tsv",
+      "sha256": "935292e6b7e21da3b022200eefdb0b096e84f78636f5aab5f2a662b812eee313",
+      "bytes": 2984606
+    },
+    "r8_kernel_final_models_manifest.json": {
+      "path": "maize_project/reports/step8_20261023/kernel/final_models/manifest.json",
+      "sha256": "c95f0b668d7677f6ac42b92cb361fffe4df14db65f42c859e522db2052b0c445",
+      "bytes": 13508
+    },
+    "widiv_expr_t5": {
+      "path": "maize_project/reports/step7_20261021/setup/cache/expr_widiv_t5.npy",
+      "sha256": "5570065b8b4b0d72d97a3ca6354ed5a58ffe522574bf38fd21fbf8b4e5a38094",
+      "bytes": 62594096
+    },
+    "widiv_phenotypes_L1.csv": {
+      "path": "maize_project/reports/step7_20261021/setup/widiv_phenotypes_L1.csv",
+      "sha256": "e6b86de4843a1bd6a96949dcdd6d77dbd939027a0700b707153366fd605520fa",
+      "bytes": 92369
+    },
+    "widiv_ids.csv": {
+      "path": "maize_project/reports/step7_20261021/setup/widiv_ids.csv",
+      "sha256": "f191ca93a01c3d3df3303d3a41fd09a78734c19a4ef42b4b2ef00893e4e2d947",
+      "bytes": 4625
+    },
+    "widiv_covariates.csv": {
+      "path": "maize_project/reports/step7_20261021/setup/widiv_covariates.csv",
+      "sha256": "8dc0d6f232753525d7c68afd6cc1ea817941cc9b33be47441a9e162a292857c7",
+      "bytes": 51531
+    },
+    "widiv_cohort.npz": {
+      "path": "maize_project/data/optimization_v1/cohort.npz",
+      "sha256": "5644194b654cbd9db4191c785c7659a12516d45f5bbfc7f2e33ee263d09ce271",
+      "bytes": 85114869
+    },
+    "bootstrap_clusters_widiv.csv": {
+      "path": "data/cubic/meta/step3/bootstrap_clusters_widiv.csv",
+      "sha256": "8c27733aeb8609cbefb2d34d54acf6ff5dd6a5e364645b0bbd65aaf4a8e8a38a",
+      "bytes": 9982
+    },
+    "widiv653_on_cubic_grid.npz": {
+      "path": "data/cubic/external/external/aligned/widiv653_on_cubic_grid.npz",
+      "sha256": "53e61e369babcc30fc3fe9237f759ec03dfc842481b76481ebf9d1d6b41e5ede",
+      "bytes": 22341121
+    },
+    "r8_kernel_gwas_summary.csv": {
+      "path": "maize_project/reports/step8_20261023/kernel/gwas_summary.csv",
+      "sha256": "6f739b52675d33839ad9e00c929b3b627938117399afe5efb066ecc5bfe57ea5",
+      "bytes": 1445
+    },
+    "stage10_label_cleaning_metrics_all.csv": {
+      "path": "maize_project/reports/step10_20261024/label_cleaning/metrics_all.csv",
+      "sha256": "bed21f5204a9d457496dfa9a10644882f1f845d8b64a86bee0d6a4925bfb5a45",
+      "bytes": 298617
+    },
+    "stage10_label_cleaning_contrasts.csv": {
+      "path": "maize_project/reports/step10_20261024/label_cleaning/contrasts.csv",
+      "sha256": "b74fde0d5656c7555b09f6e6c0f87251d45d74ea6ef61d6bff8966b661807309",
+      "bytes": 248747
+    },
+    "stage10_h2_L1_L2.csv": {
+      "path": "maize_project/reports/step10_20261024/label_cleaning/h2_L1_L2.csv",
+      "sha256": "e16491c7978dfa3838789fc1a51e7dd6db6e5e7a7b4a192ae6d1bf2e4a8546d0",
+      "bytes": 4043
+    },
+    "stage10_amp_h2_amp.csv": {
+      "path": "maize_project/reports/step10_20261024/amp_kernel/h2_amp.csv",
+      "sha256": "0c32d4687e28364549e0c3b77a49ac2ea7a5e3e66bdc729b10b167b9a74ba7b9",
+      "bytes": 2515
+    },
+    "stage10_amp_lcms_fix_h2_corrected.csv": {
+      "path": "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/h2_corrected.csv",
+      "sha256": "9aec9bd9b9baed4ab86b207fa00d9bac91318c60720ef49a8fef87b531da04c9",
+      "bytes": 560
+    },
+    "stage10_amp_target_mapping_corrected.json": {
+      "path": "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/target_mapping_corrected.json",
+      "sha256": "ce0e8ed757ba69b0568db41669f02db54cefe7c3b405efe3c2e63032c3067eb4",
+      "bytes": 33281
+    }
+  },
+  "indirect_inputs": {
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Aconitic_acid__genetic__L1.csv": {
+      "sha256": "4745d08124366cf5034fa47b2e45d072e329cc6950f3940d67730d0a833f6fb7",
+      "bytes": 202892
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Aconitic_acid__random__L1.csv": {
+      "sha256": "0671f2f1bd3389a7ad22afac7c65f27f02ff89c2a130b1304cde76910e7825a9",
+      "bytes": 200931
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Fructose__genetic__L1.csv": {
+      "sha256": "0e2e0b6b4b392cf960b22a348920ba573d790e4635283030cfe25f8669790739",
+      "bytes": 180537
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Fructose__random__L1.csv": {
+      "sha256": "8f85cb8319c3432e214f687912593001775e6b0f63c858ede309e088bd1449ae",
+      "bytes": 178581
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Glucose__genetic__L1.csv": {
+      "sha256": "8313c67422af77b462aa11441560a5a375675c44785f5526c3e087091ee459ec",
+      "bytes": 182780
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Glucose__random__L1.csv": {
+      "sha256": "8d93baa803b09df15eb4e097cd09bd27f3d3beb61bac1456ad65b221b8b8301e",
+      "bytes": 180639
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Malic_acid__genetic__L1.csv": {
+      "sha256": "d4e57619d1a40d520464b1eee924cbcf1ca960daf15a4eddc273d1968fdc72cf",
+      "bytes": 190088
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Malic_acid__random__L1.csv": {
+      "sha256": "35333e7cf8f02e8d29b57dffe2a21aaea3c88ef6d3c8c91038d9e39ebf164e20",
+      "bytes": 187747
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Sucrose__genetic__L1.csv": {
+      "sha256": "996dd68fe0f794adee26c5c783d29235369ba6c747669624f3d28ffd679901da",
+      "bytes": 182398
+    },
+    "maize_project/reports/step4_20261009/baseline/preds/ridge_full_T__Sucrose__random__L1.csv": {
+      "sha256": "58eaaebfa4885cc891fe86dd042902e51a73c77e6fc9cf6fad1220b1846df071",
+      "bytes": 180050
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Aconitic_acid__genetic__L1.csv": {
+      "sha256": "b1ad5dc5afc72417c9a99f30558cf8e09eb8b4a8e677a294fbd37da3748cbe2b",
+      "bytes": 40599
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Aconitic_acid__random__L1.csv": {
+      "sha256": "f87516c6e0a4d5c53ffde1661026fcd6470c9388c4a6c2cb1ffe7531f8114377",
+      "bytes": 40213
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Fructose__genetic__L1.csv": {
+      "sha256": "dfc4907a3a00d3146174d9539b577d05b2234a36d4f750d5622e2339678c68ba",
+      "bytes": 36128
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Fructose__random__L1.csv": {
+      "sha256": "bb0c103ba000b57afa0b6ebc750ee09ef86849c255193b3189972d7515835fea",
+      "bytes": 35722
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Glucose__genetic__L1.csv": {
+      "sha256": "b3cda2ca431941d2f1a845af40502d303853c01f800f828f8a8562a9e153cd24",
+      "bytes": 36596
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Glucose__random__L1.csv": {
+      "sha256": "6dba392f621a45e505b0102af173be4c32a791cb641f8587fd199e6366b1efef",
+      "bytes": 36157
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Malic_acid__genetic__L1.csv": {
+      "sha256": "9531f0830f6f1b15d4fcba7472ffb241d246749118b84339d4223dab48ee06d2",
+      "bytes": 37996
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Malic_acid__random__L1.csv": {
+      "sha256": "4ed17d0036eea9758a9a5febd1ffa1b123b3551a51e76d98b4c7b680b1cb4d7c",
+      "bytes": 37606
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Sucrose__genetic__L1.csv": {
+      "sha256": "f9818e37a23e007bc5ab52ae80c0ad8c2d38e0bf6423a8291559803846a16401",
+      "bytes": 37068
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_Gext_only__Sucrose__random__L1.csv": {
+      "sha256": "e64aeb411ee670e636f526653c9ff34f403e0ed00161db168e732137b1ded1bc",
+      "bytes": 36084
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Aconitic_acid__genetic__L1.csv": {
+      "sha256": "2d3b2675c63d77d18df090742d732c131c8e6c0a040b396cd10ee7bf9f72461f",
+      "bytes": 39377
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Aconitic_acid__random__L1.csv": {
+      "sha256": "3cccd6b8fda6e0ce92d3cb1a56fda34e8d520ace7e6b05acb31539c608d739a6",
+      "bytes": 39027
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Fructose__genetic__L1.csv": {
+      "sha256": "3c73f5ac96170234ecb2b00e5a611de8de0de152c0e57bcd454c08af15df583f",
+      "bytes": 34950
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Fructose__random__L1.csv": {
+      "sha256": "83de6c082a18031dc6a19ed260e60679a673e465e588c2e3da7189715d894032",
+      "bytes": 34559
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Glucose__genetic__L1.csv": {
+      "sha256": "5d8d8c8704aa817d9258bf365858a1a7cf267308ddce2ee34a4be727bcd6ee88",
+      "bytes": 35369
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Glucose__random__L1.csv": {
+      "sha256": "33cd066a291d635dc37059119039b859812d676b9591d4c74e877e3d0190059a",
+      "bytes": 34997
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Malic_acid__genetic__L1.csv": {
+      "sha256": "397dcbeea62be2ccbb27368ce63df11a31101034f04c2f6718860f12e1338cbb",
+      "bytes": 36829
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Malic_acid__random__L1.csv": {
+      "sha256": "575a20fdb684c64973aadbadbb53c81c778096794bca33f64eaa398e9a4f0be7",
+      "bytes": 36443
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Sucrose__genetic__L1.csv": {
+      "sha256": "f016767bd0707cacd54267d212214ea39181c58ddc5d6c6e4f4c089353592590",
+      "bytes": 35886
+    },
+    "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Sucrose__random__L1.csv": {
+      "sha256": "d37c3f753b014410dc4fbcd0d92f4e3e8944f892fb6db2254bd57a0912f352da",
+      "bytes": 34867
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Aconitic_acid__genetic__L1.csv": {
+      "sha256": "d3dbb61e9c822aea95c4ebbfb3b7d1db1035647a214cd3dc8bebb393b6713243",
+      "bytes": 395983
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Aconitic_acid__random__L1.csv": {
+      "sha256": "af350528dc0093fa934dbdcbc5fc628d069ef879489ae705822f653126054612",
+      "bytes": 393887
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Fructose__genetic__L1.csv": {
+      "sha256": "0e042f0249c9d96240d250eb5ea9b8a9f74e724200acbac541ba5b1f4b191264",
+      "bytes": 373629
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Fructose__random__L1.csv": {
+      "sha256": "34946fcb9dee4177e46d9112d581b8a4bdfcb95a7685e1149e631017803c2bee",
+      "bytes": 371633
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Glucose__genetic__L1.csv": {
+      "sha256": "5493ff8f826331c0a0446cfd30d6320ef264aa38050865f3eecefec6f25c10d7",
+      "bytes": 376017
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Glucose__random__L1.csv": {
+      "sha256": "2e2c60876115b63f2f4e610c790aa807247a76dfab3df3d90a5ae19e599a83eb",
+      "bytes": 373734
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Malic_acid__genetic__L1.csv": {
+      "sha256": "f7c3a3556839c09ae028b050c17d95903c4d4facac8b8541acc798ab52be86d2",
+      "bytes": 382608
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Malic_acid__random__L1.csv": {
+      "sha256": "178b84ec8c97444a84441018498a4dfc8992dc1d50d6dd72928b0eb3921c724e",
+      "bytes": 380737
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Sucrose__genetic__L1.csv": {
+      "sha256": "07a78d3c5a8b7b3419d29a4304668c5e7ea1ee9a3af18c47fffe5d80dd0fa0d1",
+      "bytes": 376953
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE4_gblup_ext__Sucrose__random__L1.csv": {
+      "sha256": "cd968e5d7fe116eb03b7be4dcadc2cfb7edfcb2262503819eea7813f2c49feeb",
+      "bytes": 373062
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Aconitic_acid__genetic__L1.csv": {
+      "sha256": "b79996fa90ae1bc2baf549048deec32c72ff0370cfc7c6124ef3c999c604e1ee",
+      "bytes": 433091
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Aconitic_acid__random__L1.csv": {
+      "sha256": "0419a26208886375cd0a34b5319eed108e309438fb7074efb4cc1a21484b396a",
+      "bytes": 431005
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Fructose__genetic__L1.csv": {
+      "sha256": "56ff426f60642f1b732b1d787dfea436bf967ce643bf697ea750b64d3f36f05c",
+      "bytes": 410678
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Fructose__random__L1.csv": {
+      "sha256": "cd2af2226422055d4fd1e83cad0900b1a12efd5885bbdb12c45f44bec0eaa27c",
+      "bytes": 408686
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Glucose__genetic__L1.csv": {
+      "sha256": "2a31217f22800641fce6d2c049d911763bf3f976d94725139f66faa03ba44988",
+      "bytes": 413096
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Glucose__random__L1.csv": {
+      "sha256": "9e0323735a2f465bb82a376ba170c1f2b6697e4ef77361eabf5188d3184c8993",
+      "bytes": 410809
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Malic_acid__genetic__L1.csv": {
+      "sha256": "cca08c6b080483278636cd80b1bb7e5e74156d3112fcf8d13bb0846a82fa082b",
+      "bytes": 419692
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Malic_acid__random__L1.csv": {
+      "sha256": "a38d989fa4bd73db2d781a088d3f7739a95868007cc03a8fabb2ce392a4ea911",
+      "bytes": 417817
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Sucrose__genetic__L1.csv": {
+      "sha256": "110eab160172427619cd3b76293664c6560d1e27d4205805725bd86b3ad1ebce",
+      "bytes": 413870
+    },
+    "maize_project/reports/step4_20261009/genotype/preds/GE5_rkhs_ext__Sucrose__random__L1.csv": {
+      "sha256": "53dc7cd5fea41aa6c98b6435524485a095518e5b1f880c760ab3f6e44ba95072",
+      "bytes": 410036
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE4__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "01495ff2f59e2c2f8b9f330d38fe1a22031a16335a5e61a1ecffcc4e9c10d06c",
+      "bytes": 375574
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE4__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "610316597c95acec13ea2e6985f98f0bf0ae90e0e3fec02938897279c9534d72",
+      "bytes": 373576
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE4__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "3f15645a16b9f91606884f87baa1ebc416919caee29c1a8e923bbe08352daf16",
+      "bytes": 376081
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE4__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "21f8963de184f66073abb6c4fc3f5f7deebd0cc6bbdd780fcdceddab3cb79618",
+      "bytes": 373768
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE4__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "e89f5475af783df61b56d7268583dbef4ecacd22f4d127b7476cdcc17b78b35b",
+      "bytes": 375527
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE4__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "5618a87add6a9a1a9d6f73e7fa31fcf3edc20e05052e3cbda2ac915c8524bb35",
+      "bytes": 373582
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE5__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "5220564de6d12c5b07a662002f106b3e245d82400afa51491c3071c3f5706f69",
+      "bytes": 414529
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE5__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "e7761f7c479dc63051d164469d324de1d2c15d5e19d0b0d975ea506594b34072",
+      "bytes": 412555
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE5__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "d65827996b923152b169a5266e93fa2e8971638d9f2e2f1d99d2ed6695223113",
+      "bytes": 415058
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE5__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "4cb52069812c19f1d3a0f22ced8cd385af2d2aaaecf121bbb574c83c08ba2807",
+      "bytes": 412783
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE5__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "1652ccc41bf22dac917b76b95a237fc3d6eaff7681111fd60e57af62baeea7f2",
+      "bytes": 414593
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GE5__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "4b27fbbef66f09712f2e8ec79bf0e5024c6d9817f4b7948e1d93865e758b37dd",
+      "bytes": 412627
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "b783d27742dd41e7909935a87dc34286df948077abbf50659ed6e4487cde1c81",
+      "bytes": 67275
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "41527623af0b2749339d3ffd9ee364fefed090ead0ff446dc1489952f2504277",
+      "bytes": 66950
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "80875b45460ed83345024c3997ca63a68c6e214c39f0d3d74f5e14355cf1f8f8",
+      "bytes": 67332
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "a1b0033a866a65b3d3771514e255ad36f36868053e4ac5dc11d0b0cdecbe1a09",
+      "bytes": 66973
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "1a01b478b8f5e34c35d15f1ea1614e054ac52869227e381c8da06fafbec8da44",
+      "bytes": 67298
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "a03f745b233dacc6dc21b0ed922c2ef64549c45c0dc2fa97997d6c8ee7c43b8b",
+      "bytes": 66919
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5_fineA__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "e0eb5abf7f0504ed75c059b3df4f4a3a3622e3f5c0c3c74c79313ced3ff750c6",
+      "bytes": 69611
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5_fineA__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "34a23cce1cf0f4abdd670a4ea99982af5b95b3094ae1b4add7253399d2c4207c",
+      "bytes": 69274
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5_fineA__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "0a798a7d27e441c8655ab683b246ae7715228468ea649192d3d014c3ccc91ecf",
+      "bytes": 69645
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5_fineA__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "d330ff544646fb50994645f79ca46e6e413897ae11f70c3bc16f98036b0e90d5",
+      "bytes": 69308
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5_fineA__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "8ce540fa2632f0f59ddade03d25cd624b69d13b78fab35bc4a4a954ac805aa00",
+      "bytes": 69614
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_T5_fineA__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "2a776715c7f6bb7306800cb6e2bd33734f3b8bf81012cceb29267bc1aa3d0422",
+      "bytes": 69251
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "238202fe4a8709c155ac973945070a65987465dc7928f864b2459946008d67bc",
+      "bytes": 65723
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "ac47af326bf025eac2731e62fa3708ca4320930fae496c8253799fc524d7f869",
+      "bytes": 65356
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "bebd98d566a505634ceced3f1c0b306a241fb5d421d0563d292216aa639864d2",
+      "bytes": 65762
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "b0f1352836679fd0b06e34932bcad28bd535c9da4d4ab159cb0c455c61aaa397",
+      "bytes": 65412
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "817407f5c7791eeedad8b7e0a77720a4373a578c6288f4aaa867006de6174658",
+      "bytes": 65736
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "221f65063c0f94070fec968402169416e4bdccc517cdba8360b7950e72ec97b2",
+      "bytes": 65359
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_fineA__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "bf25bbb600211cb423c1f5d4ce2d66dbeab1b5c2e7a383b885f36edf9572704e",
+      "bytes": 68073
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_fineA__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "a654311b30a8d291fdff82db4b88b6ab76413f0af4ece0738e5d3a728a6798ee",
+      "bytes": 67715
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_fineA__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "360be0cf271e8d235e9edd52f4fe7dd312f48ace0914958aa8db142266db17f7",
+      "bytes": 68099
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_fineA__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "c41eaedf2bbff8073479215b312d3a67c405eb0e99af1dad740334a17dc96d92",
+      "bytes": 67756
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_fineA__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "3428440ef79cd4f667d51a13ccea61789919ebd02d4b4d417c551a1b7f5d121b",
+      "bytes": 68084
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_GT_fineA__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "57b56bfd4a62d184db8df424ccd6b4396db9095b1495139bbb4297958f16ea74",
+      "bytes": 67685
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "5d8b2e069cc526c3c5cdccc43ad972d72cdc36f45188b701b93c8b2223e99577",
+      "bytes": 365727
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "76ba77018f8266b1f0dd00b36d3aeaf42fd22706a522513a6f655e6bf1bb0fa4",
+      "bytes": 363780
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "3193590e9936784482d44a3f7c830b1981771bbdd681f57121df5bdb23a1fdf2",
+      "bytes": 366090
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "134ecb6b9bd956618577c6c8632bc9672b471278e3ce3ccacc93ab6087a26363",
+      "bytes": 364046
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "7618406027db0c282f48b25e2ffdbffc5d947b03f2ef82a80d9ada5660cea503",
+      "bytes": 365766
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "2b580a3a71b9576a6760157e72109cf65a484d0185eecccf450d59df1430914a",
+      "bytes": 363864
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5_fineA__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "d8a5016615510170d627f604fa4e146e9b474e90451de8f798ad7ddc5593f119",
+      "bytes": 392990
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5_fineA__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "45cd5d8bcd1167f33efd5e93d78d05552d6503eb76a6f86781f03a23f1462cc6",
+      "bytes": 391010
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5_fineA__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "9a0c50d5ed5bb6126bda44b76f45dad042a04bb637042760207a6cdcb96099cd",
+      "bytes": 393347
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5_fineA__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "9e6ab694ea3ceff06f0315709a6e9ba91096f00756e4e9aaf519aacfee284278",
+      "bytes": 391332
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5_fineA__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "3b823b94e612bbc11e60b12d819e072f6b518c2ee0ae5868c151433a5970a04e",
+      "bytes": 393032
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T5_fineA__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "ee3c8ab60381bbbaaab8a9a24b10538f5dbf4741074019b5ce2a66cf548b8b9f",
+      "bytes": 391138
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "f32165640c95b4648a216e724058463b29e1ec8ae0dce0d40f9812a65dcacb9e",
+      "bytes": 340349
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "40339f56c82e7686f5901969f74da1ddfc1a05f31d84ac19ef29eef85279c6a2",
+      "bytes": 338396
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "5803c8fdc43e05a36c76de6a77ba2dfa46792cf235b34b20a47219f2f4c0e488",
+      "bytes": 340747
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "d6f390a2ab1b6dd19e0b2a3e9f3034d72c0dbb6e9eb1c0ebd03fd82ffcedc3c5",
+      "bytes": 338663
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "34528e8aa66b756df08984844cdef0c0c60d8b91b5296a03591a828646dff2ed",
+      "bytes": 340429
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "890313c41c824287530646fb39a06316f2a47ad6a098475a2d27c19fa3949424",
+      "bytes": 338430
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T_fineA__ratio_Fru_Suc__genetic__L1.csv": {
+      "sha256": "086cc9fb508c556e74c0b9febdbd5dd6aacd0b555cd9ee5292ef0b16e203061e",
+      "bytes": 367660
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T_fineA__ratio_Fru_Suc__random__L1.csv": {
+      "sha256": "90941bcf034bfc06ac9e3fe73fed3089ddb4640100812410ce7b9c2af535ed5e",
+      "bytes": 365667
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T_fineA__ratio_Glc_Suc__genetic__L1.csv": {
+      "sha256": "011b6f8df28157027097e49876d2cdfb225fb5fb5220946dff6ee9146e569dd1",
+      "bytes": 367987
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T_fineA__ratio_Glc_Suc__random__L1.csv": {
+      "sha256": "f84ad03f5010b58982d851f925cdeef67a60ab0921ec94f1e6e6ab988a27628e",
+      "bytes": 365917
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T_fineA__ratio_Hex_Suc__genetic__L1.csv": {
+      "sha256": "b5afc51dd3e69329185cd0392f873b5988fbdbc7408131ca05d4a78691474f85",
+      "bytes": 367685
+    },
+    "maize_project/reports/step6_20261018/ratio/preds/ratio_T_fineA__ratio_Hex_Suc__random__L1.csv": {
+      "sha256": "31db560d510f06d73e7d17e46aaa70f1c875e031af129ce7e3794dc402a5d0b7",
+      "bytes": 365796
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/bootstrap_weights_leafT.npy": {
+      "sha256": "10fd8beeb24acfa400eca6bb96eef5d4d083753d8909510f87190e472153231b",
+      "bytes": 3690128
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/clusters_kernel.csv": {
+      "sha256": "490f0a4cb243dad53b67df399f0683e9f7f99d0dbe13dd0117fe62f460537c01",
+      "bytes": 18360
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/clusters_leafT.csv": {
+      "sha256": "9faf17fe3eba9470a147df7eb836dc7a82bf407a0d1f24d317b7ce1f19b57696",
+      "bytes": 4983
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/deviations.json": {
+      "sha256": "d11213b9e5ffbdd5792210f4c5ea7ee1c42bdbd83d1204d3f88c2269d0e7c452",
+      "bytes": 375
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/duplicate_runs.csv": {
+      "sha256": "6acecc4a8199dd418521468fba208b89d80ecf459923dd0eebee26ddb41596df",
+      "bytes": 61
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/environment.json": {
+      "sha256": "30d42c49bf9da9bd89fb9c71ada3d6e6d100c0a8de1438a6665ef9f87ecae0e5",
+      "bytes": 264
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/gate_B0.json": {
+      "sha256": "f52562aab65b9abf3c9981250b2700c2b28e2ca50292ee31e68ecd9e59942383",
+      "bytes": 1567
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/gwas_methods.json": {
+      "sha256": "ac6e3ac912605c368d208b860cf3587691497c1f965a57f9146b330110bde923",
+      "bytes": 873
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/heritability_methods.json": {
+      "sha256": "55640d5d923ed8fba7b0df27b371e5893613f0474d0e2960b63c583bc53fae62",
+      "bytes": 535
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/input_hash_checks.json": {
+      "sha256": "bfa24bfa73e92197e085080f9deb9ab07a0f1f11f21ca5946290ec188a00b9c1",
+      "bytes": 7375
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/kernel_pcs.npy": {
+      "sha256": "e42a95f7816277bef524e6635ed2ae2ac9813ff1ab4d486b743420e41f35edb4",
+      "bytes": 53208
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/leaf_predictor_methods.json": {
+      "sha256": "e870ae09a25d387e211d9ebd63d73a44c43eb5267a5a856b952b6b8c16fc08c4",
+      "bytes": 607
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/learning_methods.json": {
+      "sha256": "d9157c47d8d0819194e9174587362d809ba4d4fbed6f53da2418878ebc3c399b",
+      "bytes": 680
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/metabolite_classes.csv": {
+      "sha256": "75788fa87887052ef4c7a994d47b86428e0efd77f38b248f54b25ac8fd2d6826",
+      "bytes": 3958
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/partitions_leafT_genetic.json": {
+      "sha256": "51f3b1949a8f51c276b72a1e77870c2b80de205a5ea9975d4e90de561e2ce433",
+      "bytes": 111077
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/partitions_leafT_random.json": {
+      "sha256": "ee0fe408538b733703ff86df5d40f1f302521daf1052188a007f7f1bfd8cbf31",
+      "bytes": 111072
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/prediction_methods.json": {
+      "sha256": "2e6683393c788897c78e29dd330823da9147d824fc5e88833f535dd614e2d8cc",
+      "bytes": 646
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/projection_methods.json": {
+      "sha256": "951e9d9e218596ed8ef28d94eea23cef76d2d1d28cb933a78d5f681db63b0bc2",
+      "bytes": 815
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/qc_metabolites.csv": {
+      "sha256": "327eacf0761f2606e57150c0acd9fff2208134160fe519fafbc16e03e32e301e",
+      "bytes": 8623
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/ridge_equivalence.json": {
+      "sha256": "ddbc13452b0994f32a7ac64fb302dd5abe94f76a8e11e9ce55329890218fa10c",
+      "bytes": 2457
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/sample_factors.csv": {
+      "sha256": "f124356c49e81eaee845ab135a6e3d172c8313776eab70f743fc3069561dda1b",
+      "bytes": 175476
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/seed_line_mapping.csv": {
+      "sha256": "9874e86a9b3f264b364b270eafa0709b463ddc02b531f586378ac217fe58f127",
+      "bytes": 106454
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/seed_runstart_headers.csv": {
+      "sha256": "73bcef0435508baea00ca88256b27166dab887151c1bc71e9487407546487dd0",
+      "bytes": 2611295
+    },
+    "maize_project/reports/step8_20261023/kernel/setup/setup_hashes.json": {
+      "sha256": "3ac8c36424ee075dc5492a4b7fe5bc54b8d0f91465a5b283945a27f3f48dd650",
+      "bytes": 1436
+    },
+    "maize_project/reports/step8_20261023/learning_curve/bootstrap_weights_1379.npz": {
+      "sha256": "69978aa901492481e746602d051665dbe6c27012fd2b86b4e990146757cbf1cd",
+      "bytes": 4054805
+    },
+    "maize_project/reports/step8_20261023/learning_curve/contrasts.csv": {
+      "sha256": "20a38f87d488bffd4667d649c806f0b61ecdc96ca13db1dbc37ecec19e39a246",
+      "bytes": 9526
+    },
+    "maize_project/reports/step8_20261023/learning_curve/curves.csv": {
+      "sha256": "e1b8d02a8ca02337001c832bfb75bec650142b3a6ce33baca83aba9e5c32d0ec",
+      "bytes": 102510
+    },
+    "maize_project/reports/step8_20261023/learning_curve/curve_analysis_complete.json": {
+      "sha256": "38675d33271208b365df2bd2431d544803bd16142a358b9e8ed7eedfd8555d53",
+      "bytes": 109
+    },
+    "maize_project/reports/step8_20261023/learning_curve/curve_fits.csv": {
+      "sha256": "84cc438bcc524557364c78b99cd700451f0829e3b515a9e09597b2d49d53b9ec",
+      "bytes": 94990
+    },
+    "maize_project/reports/step8_20261023/learning_curve/decomposition.csv": {
+      "sha256": "87c17f6b8def01a807d14fd91b7618ddb12bc023c6464aa9250e00bd21ff4f1e",
+      "bytes": 193837
+    },
+    "maize_project/reports/step8_20261023/learning_curve/decomposition_validation.json": {
+      "sha256": "2790c3320bef1f8ef11f8f9a5b9caa33514b1b0a1e3a85541ad4fe998c847872",
+      "bytes": 365
+    },
+    "maize_project/reports/step8_20261023/learning_curve/design_sha256.json": {
+      "sha256": "f176f5f83c17da9dd1be807e11210b8efe596893c2cb2992ebcdd3cba068e53d",
+      "bytes": 294
+    },
+    "maize_project/reports/step8_20261023/learning_curve/deviations.json": {
+      "sha256": "fb8666829b541ad68beb3b04b251e0a45b64516e0cfcb004e14d6ba3b3a07b18",
+      "bytes": 2405
+    },
+    "maize_project/reports/step8_20261023/learning_curve/direct_frozen_T_check.json": {
+      "sha256": "186c143ed942da0d1c1570b4be828bfdebe06cdfdd37c2fcbf6e7802c6a1be66",
+      "bytes": 194
+    },
+    "maize_project/reports/step8_20261023/learning_curve/doubling_gains.csv": {
+      "sha256": "79318e3d23fbd98b35acc9efcfb9327d8eef0b055044e699109bface6101d296",
+      "bytes": 17271
+    },
+    "maize_project/reports/step8_20261023/learning_curve/environment_versions.json": {
+      "sha256": "062c6c5f851da95c04367ce1ca9385355d30c89ec1f87a5effb4443d8a4dac55",
+      "bytes": 117
+    },
+    "maize_project/reports/step8_20261023/learning_curve/feature_count.csv": {
+      "sha256": "5c0c46f20cc378c82b4e2d4c9adf1b33bee7109c0b799d60036b2e64d9b815d6",
+      "bytes": 76604
+    },
+    "maize_project/reports/step8_20261023/learning_curve/feature_subsets.json.gz": {
+      "sha256": "11c2951b18424014173a217e18bfbcfadd907cb0ecb1d9bdd27b5ec4c6ec1462",
+      "bytes": 7848502
+    },
+    "maize_project/reports/step8_20261023/learning_curve/feature_subsets_sha256.json": {
+      "sha256": "25ebd990a830c97abce16bb32b3ff21e3ca674e8397aa6f180af0837cc34e191",
+      "bytes": 103
+    },
+    "maize_project/reports/step8_20261023/learning_curve/gate_A0.csv": {
+      "sha256": "4a7cd82aa6ba931d94f68e200bf97ac357b62c6150cdfd8ea05dd6cb738e0003",
+      "bytes": 7959
+    },
+    "maize_project/reports/step8_20261023/learning_curve/gate_A0_status.json": {
+      "sha256": "7dab7bfe0a3e40020930cf0f011f799565e3711105f80f56eef7c51e8ea284e3",
+      "bytes": 85
+    },
+    "maize_project/reports/step8_20261023/learning_curve/h2_1379.csv": {
+      "sha256": "737e6ee2065a0b15307112f103396aab0afeab19065bbf0c901aa5136b64482e",
+      "bytes": 1626
+    },
+    "maize_project/reports/step8_20261023/learning_curve/h2_marker_subsets.csv": {
+      "sha256": "99a7f05427ec7b12368bfda4b11a61f221efbaf2bb32aac4d3da2ac72ec071a9",
+      "bytes": 58512
+    },
+    "maize_project/reports/step8_20261023/learning_curve/historical_consistency_checks.csv": {
+      "sha256": "22ade278ba851b8a9ee3ebe8614802e7c43bd598cdf09ffd7ce7e1a3ae8d4aeb",
+      "bytes": 6596
+    },
+    "maize_project/reports/step8_20261023/learning_curve/integrity_checks.csv": {
+      "sha256": "09c56936dcdb03d0c66724a64819f7c63c5ad43e3ab317bd74ac4868c140fd76",
+      "bytes": 5196
+    },
+    "maize_project/reports/step8_20261023/learning_curve/marker_precision_audit.json": {
+      "sha256": "993e2b9a0fa3de20dd5733e2d1760f3462f61d7338cf388cd27b5fb58c233968",
+      "bytes": 1713
+    },
+    "maize_project/reports/step8_20261023/learning_curve/metrics_all.csv": {
+      "sha256": "2fc0d67d2a11883c55d145da42e419d3524d91d5e35e04d7b68946857c64db06",
+      "bytes": 674325
+    },
+    "maize_project/reports/step8_20261023/learning_curve/output_manifest.json": {
+      "sha256": "1a96efddce3e26df67fe8f875616d899a02864297eed3c843745c239a1a50983",
+      "bytes": 149335
+    },
+    "maize_project/reports/step8_20261023/learning_curve/partitions_1379.json": {
+      "sha256": "53962519d20c9db0e2ed1016b7758bc58cf9250db12bc0f04a27f3c9fe96c00b",
+      "bytes": 1112305
+    },
+    "maize_project/reports/step8_20261023/learning_curve/PROGRESS.md": {
+      "sha256": "edaae2e9f9f623302d841b6cdd5cc3e5c91b903ef4730046479af6fc2795984f",
+      "bytes": 3759
+    },
+    "maize_project/reports/step8_20261023/learning_curve/projections.csv": {
+      "sha256": "2e27211be5c4f2ee880ad9c8d2dba8a8296d28a103f094b3b958718f266cd42e",
+      "bytes": 453411
+    },
+    "maize_project/reports/step8_20261023/learning_curve/projection_methods.json": {
+      "sha256": "3a108b1782d14e41803e7471ce445677cafdf0a40d1cb4cb1a8c5326c81fecdd",
+      "bytes": 789
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scenario_costs_template.csv": {
+      "sha256": "2fc9205650fc4232123ba7a0ea8938f7fdd2fef4e2d4f907b6eb0bfe36b9ab81",
+      "bytes": 185
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scenario_cost_rankings.csv": {
+      "sha256": "90448d866ff6180c957e029181d98945e7e534d08108ebae8e3b44dccfd5723f",
+      "bytes": 993
+    },
+    "maize_project/reports/step8_20261023/learning_curve/scenario_projection.csv": {
+      "sha256": "023a291c80d3762e15e4a4ea4de3221a954f2c294e7cb68ff981653907fde878",
+      "bytes": 525991
+    },
+    "maize_project/reports/step8_20261023/learning_curve/subsamples.json.gz": {
+      "sha256": "c32c419dc8db6c0a5f4dd87c60d96a5d1c74717b9b210b4ac7ab56ebf983a202",
+      "bytes": 1012700
+    },
+    "maize_project/reports/step8_20261023/learning_curve/subsamples_sha256.json": {
+      "sha256": "727b912a4fb78e81012490dfae434620ab0ead58f46f5c1e88e3df1c6992bbb7",
+      "bytes": 98
+    },
+    "maize_project/reports/step8_20261023/learning_curve/summary.json": {
+      "sha256": "cb97a2d5c7d807099427c14c3985d8dc46b630a25dba2aee3b79a4556cc18269",
+      "bytes": 98450
+    },
+    "maize_project/reports/step8_20261023/learning_curve/validation_checks.csv": {
+      "sha256": "a45d132dd02778545c06b230836eb1913d1e9d01b5249df2789d6b5a97f188f7",
+      "bytes": 9556
+    },
+    "maize_project/reports/step8_20261023/learning_curve/validation_status.json": {
+      "sha256": "794e499da6a3c276c57bdbb0e39371112ec10773e22888f78485c66da3723ee0",
+      "bytes": 82
+    },
+    "maize_project/reports/step8_20261023/learning_curve/visual_review.json": {
+      "sha256": "b0aa53b7b5f6b4fcbca75da236dc6d443e6c318e2280324c35d3343a3b982ff0",
+      "bytes": 2974
+    },
+    "maize_project/reports/step8_20261023/learning_curve/results_summary.md": {
+      "sha256": "5c0b53b6c3b45872804fe22976968f5cf7643147ca187b8e2718215d91242c1e",
+      "bytes": 22411
+    },
+    "maize_project/reports/step7_20261021/setup/API_README.md": {
+      "sha256": "5df997d0426c6f290075c84607570ac9b6369e35997f137107b675a85634a893",
+      "bytes": 3737
+    },
+    "maize_project/reports/step7_20261021/setup/curated_sugar_draft.tsv": {
+      "sha256": "d7854898995472846fb3b2215c069b52ec49b5800c9cbe06ea2c813a4a512162",
+      "bytes": 102425
+    },
+    "maize_project/reports/step7_20261021/setup/curated_sugar_evidence.tsv": {
+      "sha256": "3eb1b2e7ce18405a24d1be6aaf67a88c6b847d032d048ffbe2aeaef1dddfdf4e",
+      "bytes": 111247
+    },
+    "maize_project/reports/step7_20261021/setup/curated_sugar_excluded.tsv": {
+      "sha256": "2d80e19a5d0d2157a26123855a127d83ae9703a71496e509aff515def6c00156",
+      "bytes": 410
+    },
+    "maize_project/reports/step7_20261021/setup/delivery_checks.json": {
+      "sha256": "9417783329f155af7c420766f3dbafdcd0649569c76670f10dc664fa290988ee",
+      "bytes": 955
+    },
+    "maize_project/reports/step7_20261021/setup/expression_checks.json": {
+      "sha256": "69e98869a75abe87c2a38f2273bbf91a72e6e972f1d156e0bb579f9369bc8c78",
+      "bytes": 701
+    },
+    "maize_project/reports/step7_20261021/setup/gene_set_manifest.json": {
+      "sha256": "7dfb295e1c73d4ef58a317fa066105b27bac936511d7080761977862660c7361",
+      "bytes": 1047590
+    },
+    "maize_project/reports/step7_20261021/setup/gene_set_preparation.json": {
+      "sha256": "b3c26a2d46cddfc3540408d29f3c023712881b2b38a173fcc76f606c9b8aedd0",
+      "bytes": 14580
+    },
+    "maize_project/reports/step7_20261021/setup/gene_set_sizes.csv": {
+      "sha256": "e0cb3aae335ccae7d1f4c00c5e795e98961e8dcf80025635919eb95ea610821b",
+      "bytes": 424420
+    },
+    "maize_project/reports/step7_20261021/setup/grm_ids.csv": {
+      "sha256": "208123b13a79c9989c040899704f606b5ef545e870f0ccb10c0943525fe9b24e",
+      "bytes": 11441
+    },
+    "maize_project/reports/step7_20261021/setup/input_provenance.json": {
+      "sha256": "71d100dd426afc1a8c9bb955f2310abd376fca49613adb35169fc4409485e658",
+      "bytes": 13714
+    },
+    "maize_project/reports/step7_20261021/setup/kegg_pathway_mapping_rates.csv": {
+      "sha256": "3416499c5803dd31f2e52f49eae569df6d87af3d30329dab13818172a9f43bcd",
+      "bytes": 3718
+    },
+    "maize_project/reports/step7_20261021/setup/kegg_v5_mapping.csv": {
+      "sha256": "e3cb4ec3a1b60b9494b85885010ad3dc3b6da2b3baf7e6324b48f5ad92de6217",
+      "bytes": 5014858
+    },
+    "maize_project/reports/step7_20261021/setup/kept_genes.tsv": {
+      "sha256": "f68879c0ae1986766987e8b435a8c41ace52378fc435a2e5b47fa0a17222d619",
+      "bytes": 407397
+    },
+    "maize_project/reports/step7_20261021/setup/kinship_checks.json": {
+      "sha256": "356c4b4a14253465748fe6dbbffe005f84f9197a213f46d6f7aa45bd0b30ab47",
+      "bytes": 983
+    },
+    "maize_project/reports/step7_20261021/setup/liftover_checks.json": {
+      "sha256": "07ababddd73ff12bd283f6c148ddb4d9abb84b0e17fbcd841c15f3223cc73436",
+      "bytes": 301
+    },
+    "maize_project/reports/step7_20261021/setup/marker_liftover.csv": {
+      "sha256": "2b017a984f040142f9f7236765c140ebd1742018fab019863c56349b4e1c3278",
+      "bytes": 3855456
+    },
+    "maize_project/reports/step7_20261021/setup/meff.json": {
+      "sha256": "743f3fd14e0a5c2f9488014633faa0e42ea9404cd25e878021bf819d7f671d60",
+      "bytes": 4027
+    },
+    "maize_project/reports/step7_20261021/setup/methods.json": {
+      "sha256": "239fc2123dbacd232f9821a1b2ad1fce46f11a326d93c7ea5cdfefbf9e2fb295",
+      "bytes": 12908
+    },
+    "maize_project/reports/step7_20261021/setup/pgain_note.md": {
+      "sha256": "3b6a7e3540d35f0228e8569c8d0314bce01b6a7e45912694b3f347f89a3ad398",
+      "bytes": 1257
+    },
+    "maize_project/reports/step7_20261021/setup/phenotypes_L1_all.csv": {
+      "sha256": "a748c5e6198a60c3cea5b385abb39187c3e6b520ed7d4d4bd41a02197ac7cfbb",
+      "bytes": 201710
+    },
+    "maize_project/reports/step7_20261021/setup/phenotype_checks.json": {
+      "sha256": "85c26dced0c22f630c2aa0e0020140f30537055d9f7c9a5e58f1c77a22408f5b",
+      "bytes": 4242
+    },
+    "maize_project/reports/step7_20261021/setup/phenotype_fold_correlations.csv": {
+      "sha256": "6d2ef7ef67360dc4666c180580c89fffd6fb1f7e788a246b6c5485c813ffb2b2",
+      "bytes": 1129
+    },
+    "maize_project/reports/step7_20261021/setup/published_loci.csv": {
+      "sha256": "a07a92266138b6787b8d7df8bb354855d12632e24a672d98b6df3c459910b696",
+      "bytes": 53831
+    },
+    "maize_project/reports/step7_20261021/setup/published_loci_status.json": {
+      "sha256": "0427d2812d5f9ea1397494d25e227d2b6863ac823dc698b5fa1517380bf35cfb",
+      "bytes": 3295
+    },
+    "maize_project/reports/step7_20261021/setup/setup_gates.json": {
+      "sha256": "3910caf5f39d8f215a41a0e13eb5928a86a0dcd87eb055e2d77dee85b491b603",
+      "bytes": 13940
+    },
+    "maize_project/reports/step7_20261021/setup/setup_script_hashes.json": {
+      "sha256": "199dfc02d7c2edc49df6da28a6c03b0c414f73bb3fc1d2256db9f144d03fb46f",
+      "bytes": 1609
+    },
+    "maize_project/reports/step7_20261021/setup/software_checks.json": {
+      "sha256": "6202585cde0c5d0eb0e1bb55cccd90a519bec566c242a0e4aac1e2e3fcdb262e",
+      "bytes": 3702
+    },
+    "maize_project/reports/step7_20261021/setup/software_check_design.json": {
+      "sha256": "b88546dd5c6a7ee49b4ec36a0aeeed842930d02bf3b698688848d554e45b7eff",
+      "bytes": 589
+    },
+    "maize_project/reports/step7_20261021/setup/software_null_calibration.csv": {
+      "sha256": "bee8705d22392a75e03ddea3121cf28e7948df7b98a2acce9f2b443d6775e824",
+      "bytes": 2039
+    },
+    "maize_project/reports/step7_20261021/setup/summary.json": {
+      "sha256": "3921a8938dab6c6d6acbd0b46d91e48b626d87ab5a18f3d5e8ac2df128151269",
+      "bytes": 282206
+    },
+    "maize_project/reports/step7_20261021/setup/v5_genes.csv": {
+      "sha256": "bb9eb72ba9fd4ae227bbdf74be29b858e671cde78d218eeb21a80707456046ee",
+      "bytes": 1673487
+    },
+    "maize_project/reports/step7_20261021/setup/validation_checks.json": {
+      "sha256": "45683d80a39e848d4a8a6a43f40613f7e963ba13ef042cba2a5c9c40329f6977",
+      "bytes": 6104
+    },
+    "maize_project/reports/step7_20261021/setup/widiv_qc.json": {
+      "sha256": "e6938ca01fd00eb4e4e708ef3e71dbe6f812f58d0ec9f8d597042990c92e207c",
+      "bytes": 199
+    },
+    "maize_project/reports/step7_20261021/setup/results_summary.md": {
+      "sha256": "b1f43e1ea5c5b8f9e1211b5d09a7ee1fcd2b29a0f1dc6b2c32207abaf30236ec",
+      "bytes": 12368
+    },
+    "maize_project/reports/step7_20261021/setup/cache/expr390_standard.npy": {
+      "sha256": "902479cccb63a6fce72e5d4a822d60dfd763f3a3e1ce7540fd15d2e18c4ee25d",
+      "bytes": 37383968
+    },
+    "maize_project/reports/step7_20261021/setup/cache/expr390_t5.npy": {
+      "sha256": "086dfe8e4405219d05a52c993791297f099cfa054cf4e57f4d9ac380c0d233b6",
+      "bytes": 37383968
+    },
+    "maize_project/reports/step7_20261021/setup/cache/gene_sets_draft.json": {
+      "sha256": "96b9434494998b344d646e2d61246d105ca1feb2ba730644ef184c7210b1639a",
+      "bytes": 5435688
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr10_metadata.json": {
+      "sha256": "beff74c22694ea069d6682ccaebe3b396448174a02d058052cb534bf33423d7a",
+      "bytes": 46
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr1_metadata.json": {
+      "sha256": "2cdfc329ebc8ff437f724c11c00058f29eb4b49cfa9247a31b1a8377e6790a85",
+      "bytes": 48
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr2_metadata.json": {
+      "sha256": "33e05d7d1c70798a1e32f2411bc1d7f604e6536660d84d48abc51fc61898a27b",
+      "bytes": 48
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr3_metadata.json": {
+      "sha256": "d62e2c0eb84ab1e618841a23b3c6dcbbe073744dd796ae7d6708383d750881fd",
+      "bytes": 48
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr4_metadata.json": {
+      "sha256": "84f93fd40911059bd2f08347b6409ec1b723721cd2a981eff3ce1c8b70c0d185",
+      "bytes": 48
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr5_metadata.json": {
+      "sha256": "88ac3c0d5cc02c52db218dd871c73e68d698dcc18841f8152acb1f25d6d316a7",
+      "bytes": 46
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr6_metadata.json": {
+      "sha256": "4a3503b9d83efc6e0c6bea0ba06378f2c19624076d933bb4ef6f8a7333b644dc",
+      "bytes": 46
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr7_metadata.json": {
+      "sha256": "300b00f7873453df6a587611a6f811577a901870bfd7bffb167d193f2e389c15",
+      "bytes": 46
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr8_metadata.json": {
+      "sha256": "5f59324e488d4ba7da5b4259de6f634c39b8f231280538c4ae2187e5ed33b689",
+      "bytes": 46
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_chr9_metadata.json": {
+      "sha256": "07681e7cfa2a93ee55aa5d6a4771f3bc263f057963b85398bb2c674897ae9bc2",
+      "bytes": 46
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr1.npy": {
+      "sha256": "c8a466fc2feb1e26d517df09c25c83d2fdb475c0152d9c774970a15261b5421b",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr10.npy": {
+      "sha256": "bfcda5571260c22070c289c47b45bdcd244932d87ad774366e759082036915e4",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr2.npy": {
+      "sha256": "6d968252d87352fc83365d35547fd5f08e8b1a8ca469fd91bea106a45be7e656",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr3.npy": {
+      "sha256": "b94ba29a27775aabdcbd69739b4fd7981e3c7a9b23c125f934b38f0880ea7c63",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr4.npy": {
+      "sha256": "065ff343cd907cc1a0b7b7637cca3339a837dfb19d9d58c6882d7832323545a8",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr5.npy": {
+      "sha256": "d3cf56407f209b44e661706087534192da1dd801ca12bde492ae093437fc25ad",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr6.npy": {
+      "sha256": "55fc8d29d1870c66ee492a6187a4a76484b951cf2c1cf62a77a8e6c76fdc4bc5",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr7.npy": {
+      "sha256": "486d6ee04445ead8dfc7da2d13d0ab450a257273527c3dcfa96d3ad87d3a4511",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr8.npy": {
+      "sha256": "b92221ac1daf0f215ec7e9740ccdb5af3bb60134302a0a2d01131217ee6884f0",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_crossprod_chr9.npy": {
+      "sha256": "b801adbfe3259a698a55769dbd1f1f69b7a9f680a052eeddaeae525c9c62e7a4",
+      "bytes": 15213256
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_full.npy": {
+      "sha256": "e2cf7a05614366fba6ca77448f5fe1943d480dff15cf1e48c2f761625abeba9b",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr1.npy": {
+      "sha256": "dbc79a3bbd6815fc052b7d45ffc35d81dbcf469f01a3fef6e1e8cf5c6a7dc540",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr10.npy": {
+      "sha256": "9267f22dabc33c70807fb4cee49b8a362958c5cad004b819edc586b063c563a5",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr2.npy": {
+      "sha256": "3b8556b82d9271e3c0bedb3fd431bdf408d81c9873c8a63af37749507df4056d",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr3.npy": {
+      "sha256": "14e567a863d998e11237dd1d837d74984b0587ca64d5725467c5e1a007c33e76",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr4.npy": {
+      "sha256": "e96ec22acd093c16a6f31dc4d35f765b1c9f1d9577bd7c68fcae9f5e38890436",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr5.npy": {
+      "sha256": "a80f444ca72502d8b677d5f9f0d3c6e1cf7ba344da95ac56d72149bfc7cac74d",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr6.npy": {
+      "sha256": "3a837ea9adaae881659e37f659885913f24c33794687a47f9ff673898ddbbd52",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr7.npy": {
+      "sha256": "cac800ce5288d06bf69bb3c18de2379df12c8b617c1ca4068e2d416764180b56",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr8.npy": {
+      "sha256": "68b71844a838fa283be57f616b624053f202be7aae1b3477e6580de574515294",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_loco_chr9.npy": {
+      "sha256": "f3d59ec5e1e668ca3c7092e9227a448edd74d1fa90f254b3dee09f1ea768e005",
+      "bytes": 7606692
+    },
+    "maize_project/reports/step7_20261021/setup/cache/grm_widiv.npy": {
+      "sha256": "109b66119581c97337bfd093a25cbe8865b1d90834ec062ed0664182ca664d93",
+      "bytes": 1705764
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr1.csv": {
+      "sha256": "da4ddd2811541fa970d2158e763f5c4af69ac5d7cf68bb0273dfb99e6a5510da",
+      "bytes": 570366
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr10.csv": {
+      "sha256": "35b10545f558463b3b1a9355036192566bfdd9dc4a39401edeb612684c4e1459",
+      "bytes": 290122
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr2.csv": {
+      "sha256": "e01f3d063e83d86c7ac7720497c17df977092ebf9e109ff8549875d9d570baba",
+      "bytes": 433337
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr3.csv": {
+      "sha256": "31634334bf15679b3049685e1c921fee6f9aaa2d748077a8598499985f6f196d",
+      "bytes": 434533
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr4.csv": {
+      "sha256": "8302b423f7991ab809fd962ad6ff1ffc951d01c7e5bcae5fdbefff3e012afd57",
+      "bytes": 466897
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr5.csv": {
+      "sha256": "74d9a5aa81069465462e371e09bfb644b00a4ac33e5a14abb8994d73b341801a",
+      "bytes": 408971
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr6.csv": {
+      "sha256": "4c931d728ea718ddc6cff2f809f5f9cde4bb450f2a771ae14d866cdce0e3a09a",
+      "bytes": 309190
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr7.csv": {
+      "sha256": "7c1ee98f70b392edf353fa45e1f09ae265f1c56e5e754ffbaee726186551b7a0",
+      "bytes": 331128
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr8.csv": {
+      "sha256": "1196d00323fdfa243f48306b534169826e924ae41427ac582ee0b9aa954fbf32",
+      "bytes": 326771
+    },
+    "maize_project/reports/step7_20261021/setup/cache/liftover_chr9.csv": {
+      "sha256": "dbf096baad3a7f01d8dc1b32808202b3c53eee7ca19b1cfad31c54175b0a65ea",
+      "bytes": 284564
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr1.json": {
+      "sha256": "7ab9dd073c4eb5e0d08e84d1c323df5b6963f3861de32f551ceefdac8bd5afd3",
+      "bytes": 320
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr10.json": {
+      "sha256": "f8ad6556cb58d428719bb02994b2aed8bda3075797a1659c687a2ba005023e40",
+      "bytes": 319
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr2.json": {
+      "sha256": "1d13791afa1e6a8aa7f95ad18cd379725a1107401446c9874e7a1dd23ef2be9e",
+      "bytes": 320
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr3.json": {
+      "sha256": "348e41ccc5622815a7391a603e064cf8d396837c4d03fcf61998a2a03358eeb4",
+      "bytes": 320
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr4.json": {
+      "sha256": "be7ccce0681a013f175fb8a2e7df3a31541df6bc87276a3379405f7c0f958404",
+      "bytes": 320
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr5.json": {
+      "sha256": "3da388a29b8f6e99a517ee2f1d3d61b1576cc0a6355f6ce76e4787483c43ea5f",
+      "bytes": 318
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr6.json": {
+      "sha256": "c7e09075fb5b9b3c4941a5e38179dbd934f3d2cd8febfaba812421de70149e90",
+      "bytes": 307
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr7.json": {
+      "sha256": "d3f23487fdcefc4241f55de6bde9fb6ca72e6b54347490d0f8f9860e03104ac5",
+      "bytes": 318
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr8.json": {
+      "sha256": "981b4bfdde311c1bd1016a5370529dc9fe9009dad024b7696e748b342d816e09",
+      "bytes": 318
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_chr9.json": {
+      "sha256": "5da7a612aadfebcad78aeea2ca3c21fe0be6732836d08ca46d6408e46c2228bf",
+      "bytes": 307
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr1.npy": {
+      "sha256": "19c1cdca461ef4505f3463345da954efef7f787bd23973f8ae0f53061dc7c81a",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr10.npy": {
+      "sha256": "f0e12bf33ad17e53d26693dfc36d8b84c4de08510f01d8ddac55a767dc76ca9c",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr2.npy": {
+      "sha256": "6d57249cbc1f7e0e785648a621b7b1b8f949f18b990919aa1b43f4fbae0ecdf7",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr3.npy": {
+      "sha256": "028a2778e826b952f84dd60cc45c7189e2f5de877be11597c3f39c32082e96a8",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr4.npy": {
+      "sha256": "8f0a34d66610b82ecb7a2c52cbd91762bac6999c486712ddebb967006c58df8f",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr5.npy": {
+      "sha256": "e586ea5d076592712e4e8e8c987df582e6e2eddb065aa6633a7c869023b6e874",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr6.npy": {
+      "sha256": "db76acf8a505c3d19477d66d5dc5c2caa15a1e0cd024f53697668a261e055bb4",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr7.npy": {
+      "sha256": "96e46272e4132b51881e1fa46135f30f237dbe6dc62e5c958f39595ee3cc24fd",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr8.npy": {
+      "sha256": "999e78193d9332b2f9539bfeda634a421ee59d6c798b8dc2e082f97af328226f",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/meff_eigenvalues_chr9.npy": {
+      "sha256": "b22100d3fa8befdc86dd6f706fc12236e6c3d99fb6cf6515ec36dcfd041e63c1",
+      "bytes": 11160
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_00.json": {
+      "sha256": "07bef79542d966763be5e1ae5ef19ed0654d993475fa0bce93cab306cf0081cd",
+      "bytes": 226
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_01.json": {
+      "sha256": "b93d28ca39fb19b754d9f8f2fd9a2b6f60d7537c780f7889ad75492bbdb7442c",
+      "bytes": 227
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_02.json": {
+      "sha256": "b76e5f4480e7e39e462755cd2cb9bf986fbc787d9d1d37a764faadcc41cb7999",
+      "bytes": 226
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_03.json": {
+      "sha256": "5b6f0c350418416c816be474440e4450ab9079635b7b27d6fde5d403f59f5211",
+      "bytes": 226
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_04.json": {
+      "sha256": "a63564201d0a20a90cd033bef2ebcfb1abd080e4c0fdf4cb86d6a44fbfb6d686",
+      "bytes": 227
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_05.json": {
+      "sha256": "e5b61d27280a342e4178ffa63f2b7e718b6968000953b463438681273270abd3",
+      "bytes": 243
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_06.json": {
+      "sha256": "b579744a2937e1377ecbdeddb361a65eb5ec720e6b22ce4c982dc6395dfe5bb0",
+      "bytes": 208
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_07.json": {
+      "sha256": "e5291ef4fda46ece2cd24bb1afae73f3054e83e816680af7c469d2e548c03b45",
+      "bytes": 227
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_08.json": {
+      "sha256": "a7fd5b01990539f221f2c50ff194bd23c48f3a79d3e7e0b88d69f581bc54ea97",
+      "bytes": 226
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_09.json": {
+      "sha256": "96868130dca9a183ffe0ad46945caf765034887950813769a9f0fb4eb4868cc7",
+      "bytes": 243
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_10.json": {
+      "sha256": "d80835fc21878e9740d5fa2db78c1c910e31f1a88dacfc3c465ab5e851d50930",
+      "bytes": 227
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_11.json": {
+      "sha256": "9edafa33516c150908f5413fff1c79102e3ad61ae17f8941234ae6a6ac198e31",
+      "bytes": 227
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_12.json": {
+      "sha256": "63476a110c25129b6ae1ddc9dcef969a0d2649afcbca836475496bee5aab8817",
+      "bytes": 228
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_13.json": {
+      "sha256": "0492fb3e38f63a11e521a1c83db8f47944a6f69a5d19845427c4e1855d639618",
+      "bytes": 227
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_14.json": {
+      "sha256": "2191469852ce1a629e77501b8881e9753a82f3705e50987fb6f832d50a353e3d",
+      "bytes": 227
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_15.json": {
+      "sha256": "4d7294919b64fc2d61cef137047527dd8137279a1e61247d0f322dc33925f370",
+      "bytes": 228
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_16.json": {
+      "sha256": "506e652966ae689e2b200a5d417bd189496adbb9c04c99922bc4886d9da12973",
+      "bytes": 243
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_17.json": {
+      "sha256": "0c7f1d5a533a21bdecf4d53e6cb72aac93ac3114fe111dcdae71255a9cbf8fba",
+      "bytes": 244
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_18.json": {
+      "sha256": "db74c9c27d2a9f5c3ca3c673f797237273edad6904b4deeb512be9ee741bb867",
+      "bytes": 226
+    },
+    "maize_project/reports/step7_20261021/setup/cache/null_sim_19.json": {
+      "sha256": "27cdf93fcca0120a7b5940c7dabc3e0dd2a88bd610e75c4d95b5efd71e4f755d",
+      "bytes": 228
+    },
+    "maize_project/reports/step7_20261021/setup/cache/software_checks_before_camera_df_correction.json": {
+      "sha256": "dea2ae5e92c329ebc3a71f110320705286c43d70881b7906c3663b0d123b10d7",
+      "bytes": 3138
+    },
+    "maize_project/reports/step7_20261021/setup/figures/curated_sugar_sizes.pdf": {
+      "sha256": "73974f2df549d0d23a9f7eb88253c9b328faade82ec1051e212e6af3f17adc27",
+      "bytes": 36758
+    },
+    "maize_project/reports/step7_20261021/setup/figures/curated_sugar_sizes.png": {
+      "sha256": "fc987fc7da6b828debe29d0fea9d355da408a4276a29b972c48a28a7631d90fc",
+      "bytes": 87779
+    },
+    "maize_project/reports/step7_20261021/setup/figures/setup_diagnostics.pdf": {
+      "sha256": "cc173860f865d140b80a440234ffdc7848d1e5349831f11bab55c9b5c7b274f1",
+      "bytes": 34732
+    },
+    "maize_project/reports/step7_20261021/setup/figures/setup_diagnostics.png": {
+      "sha256": "5ceb61ab3211e55697bb5bde63e4fc6c7f964d8f9695c4aa30684ae6c42a07d1",
+      "bytes": 194456
+    },
+    "data/cubic/meta/step3/metabolite_mapping_widiv26_cubic85.csv": {
+      "sha256": "899a9f965e284eac0bed08d41fbb5de80837b89b0d9fd07e227c5055778c6322",
+      "bytes": 1013
+    },
+    "data/cubic/meta/step3/metabolite_mapping_widiv26_cubic85_annotated.csv": {
+      "sha256": "4971a716297a6b7c76cff8a35784f8c29459c8d4a8c28ca4ad9e5414cc7d67b2",
+      "bytes": 1891
+    },
+    "data/cubic/meta/step3/protocol_step3.json": {
+      "sha256": "ea6422f616d51d8e96439b20374547ea54954cfb57fdbc3d704839573cd557dc",
+      "bytes": 10446
+    },
+    "data/cubic/meta/step3/widiv_PRJEB67964_runs.tsv": {
+      "sha256": "69a3ad2600867b8ef3933d6de234af276fcde92d759b02a014d251ec1ae70c3d",
+      "bytes": 191825
+    },
+    "data/cubic/meta/step3/widiv_run_flowcells.tsv": {
+      "sha256": "dafe7b07f364a8891d789cb072adcf82f76c6c798222eb972216105460c61f7a",
+      "bytes": 85953
+    },
+    "data/cubic/results/cubic_T_log1pTPM_390lines.npz": {
+      "sha256": "aa88e4cd9bf9f4fc1d148862975c69204d84d9c0134b06394af6e86221239eb7",
+      "bytes": 63615262
+    },
+    "data/cubic/results/analysis_set_and_frozen_scores.csv": {
+      "sha256": "1ee98193eab57072a918cfff939960c6ae97640873cd2f52d388ba16f897db3d",
+      "bytes": 63200
+    },
+    "data/cubic/results/qc_rnaseq_quantified_lines.csv": {
+      "sha256": "f8bc6bf2a16a08dabdf06dcc089751907e325974a69ac605b30a8871459da906",
+      "bytes": 96748
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/labels_L1_all_kernel.csv": {
+      "sha256": "6af8adb7a12cd858f0e73e6575b71b6f4fc30ed5afa6ddfd4be995c405681c50",
+      "bytes": 1781157
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/labels_L2_all_kernel.csv": {
+      "sha256": "122deb8ba82c1b65da670d2c9177c1b1f34f5c370a6f7da7c9c4ac9ce8216e8e",
+      "bytes": 1784141
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/labels_L1_all_leaf.csv": {
+      "sha256": "a64f2505d7c4c255e3e63f7545033de15187bcdfce9a62f08c8a33e0fdc546ed",
+      "bytes": 229049
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/labels_L2_all_leaf.csv": {
+      "sha256": "a3f4df0b53c58595aec12e87b4b322676fac79168453ff6fd08a70f43aa93bf7",
+      "bytes": 229333
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/negative_control.csv": {
+      "sha256": "6761e920d3e7cbfa75bcc9d79d7af922ec5641df1d5f9bfc1e7988b315454982",
+      "bytes": 276111
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/negative_control_summary.csv": {
+      "sha256": "85896f6090c463fb601d84ba7e21af308eacc8199fc48edaecb5a578df390984",
+      "bytes": 2724
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/negative_control_result.json": {
+      "sha256": "b33da5957701499b8ed57eebf422a9d414e157158138070a88e7694a4079fb8d",
+      "bytes": 542
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/negative_control_plan.json": {
+      "sha256": "0cd29f449f5a1ba69741adfb3c0d6b491e113c551b942a5eeb32cc07e1b8d324",
+      "bytes": 312
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/variance_components.csv": {
+      "sha256": "e784445dafc880a0afd63e6406c9aa43a7b4fec56e3cf30a9a46e636d6abb687",
+      "bytes": 8722637
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/adoption_decision.json": {
+      "sha256": "d38b84cad5678af950a271e289c7fa46c2c7e8c7de9809c674ea8d52b89f05dc",
+      "bytes": 4728
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/label_fit_scopes.json": {
+      "sha256": "af84544d3c38a0edbba3c41f3e243147c2fe44344abe56e1522905b9a7a209bd",
+      "bytes": 757
+    },
+    "maize_project/reports/step10_20261024/label_cleaning/gates.json": {
+      "sha256": "2e979c45340ac6cad461f830155386d1d7665e1d7af00cf49482d676d29ee001",
+      "bytes": 13185
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__AA_index__genetic__L1.csv": {
+      "sha256": "e4d0f46f5fe9d56f25ccb9ea6bfbd1de4b83a62b940ea60cbc9e2b4c9ff5700d",
+      "bytes": 120091
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__AA_index__random__L1.csv": {
+      "sha256": "499dce84ba7fb4ca41efca549c0aad20f9ae9021cda32680847dd3acf7abfded",
+      "bytes": 118313
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Linoleic_acid__genetic__L1.csv": {
+      "sha256": "7db4bd54144ffd157f81cf274cb34c5cf5031aeda16aa36e7c3c11c01867b37e",
+      "bytes": 126616
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Linoleic_acid__random__L1.csv": {
+      "sha256": "6a40fee6ee2914ea65ca86179c4dc168e20aa6dcf4b3dcfd08f4ddd82c7e4d08",
+      "bytes": 124870
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Lysine__genetic__L1.csv": {
+      "sha256": "96d0add1179ff2ffaa1c72eb95408de0101fb1a0c373deb819def859f02506d0",
+      "bytes": 117249
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Lysine__random__L1.csv": {
+      "sha256": "02753b828368589ea4f4131cf1b718ea00d86e862a2e483d639bb58d62c030d4",
+      "bytes": 115842
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Methionine__genetic__L1.csv": {
+      "sha256": "4975ee9c4b0dedfde6a37d318e15a6f73a8b60345b06979cc20eef29423507b6",
+      "bytes": 123783
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Methionine__random__L1.csv": {
+      "sha256": "65a305b33f307ea8611a03f6535ad627a8debdc28744d67757ec8d957e247498",
+      "bytes": 120555
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Oleic_acid__genetic__L1.csv": {
+      "sha256": "7eca41fa9bb7eaa27b8f5b079f3d0d00f4d02cd5f645e6ed247527f5f9b9e478",
+      "bytes": 124675
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Oleic_acid__random__L1.csv": {
+      "sha256": "3e1c20fa710dfc3d7016f62ad1dd9a57d8cf9efb3c2be37c61718335df35d552",
+      "bytes": 121984
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Palmitic_acid__genetic__L1.csv": {
+      "sha256": "54473c1c31ba77e5163405f7fd15cba830f9b699c27016128047447295991a21",
+      "bytes": 128283
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Palmitic_acid__random__L1.csv": {
+      "sha256": "4da75f5a08009eda73f467ce9773fc39fa6f279f41d43a8fe8f3e3c9512e0c61",
+      "bytes": 126569
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Raffinose__genetic__L1.csv": {
+      "sha256": "a4391ad1a99f6d3da6d5a9e7dc3379a81f3755586cd6363feaedf87eb9be3d45",
+      "bytes": 120610
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Raffinose__random__L1.csv": {
+      "sha256": "8db9ff3fe31b93641a0e16115849457e7de5fa47c84d60f79c0c8971edbe92e8",
+      "bytes": 119088
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__ratio_Oleic_Linoleic__genetic__L1.csv": {
+      "sha256": "ed7f6ac88ee232313277d8721fe7770d62befe862f3a5bb19f48d61393eff2ba",
+      "bytes": 136174
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__ratio_Oleic_Linoleic__random__L1.csv": {
+      "sha256": "da851bf0cda64af11e65db62443bb48d182312cf56ea51a873b33fb22b795f61",
+      "bytes": 134469
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Sucrose__genetic__L1.csv": {
+      "sha256": "2a5aba96ac32612f1d91837d33ceb80caa39528b2c16a7c2a14652af23dd2b15",
+      "bytes": 120380
+    },
+    "maize_project/reports/step10_20261024/sv_features/baseline_gates/kernel/G_stack__Sucrose__random__L1.csv": {
+      "sha256": "1fdf88ca8b753ba750e4cd7b5b91c74b1bdcc75062a395d540240625c918c166",
+      "bytes": 118525
+    },
+    "maize_project/reports/step10_20261024/sv_features/design/bootstrap_weights_kernel.npy": {
+      "sha256": "b3bae1c3367670d48db919e30ff5e92a4eded4789e86f8159994d1dca65009d5",
+      "bytes": 13270128
+    },
+    "maize_project/reports/step10_20261024/sv_features/design/bootstrap_weights_leaf.npy": {
+      "sha256": "f7028e3af4243209a56ecdfa93b62bc283c075202b3a54a9866178f095611cf9",
+      "bytes": 31200128
+    },
+    "maize_project/reports/step10_20261024/sv_features/design/partitions_kernel_genetic.json": {
+      "sha256": "b230217f4863fb69570a1c64ab957279d7a37deee522427b267699f34dfbc6a7",
+      "bytes": 405311
+    },
+    "maize_project/reports/step10_20261024/sv_features/design/partitions_kernel_random.json": {
+      "sha256": "7a1c4adf044f42fba3fac3720ed1be34000033e21a5483615220ed9246d10851",
+      "bytes": 405306
+    },
+    "maize_project/reports/step10_20261024/sv_features/design/partitions_leaf_genetic.json": {
+      "sha256": "0fcc9621ab263c7640bb64988cc6e97a0f97b1736687756ce3f0231d741a5c46",
+      "bytes": 97820
+    },
+    "maize_project/reports/step10_20261024/sv_features/design/partitions_leaf_random.json": {
+      "sha256": "a36148f555887e34452420bb13a4518b238b85a5682acb0a53081fa8a7b5b53c",
+      "bytes": 97820
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/overlap_table.csv": {
+      "sha256": "636385f81a1a24cff25c0ff5fb75dd0a8ecf8cb88ec1213b7a0159b76db30eb5",
+      "bytes": 1216
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/target_mapping.json": {
+      "sha256": "1a6b21a8d3add813bbe3671fc97c34ff2e7553e5f1947ffd1b9cd543a64e7366",
+      "bytes": 100963
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/id_matching_log.csv": {
+      "sha256": "2b7c3dae0f5668f7fb1e32c33f13952e386b5f92beb3f49f71c8fc5caaa87bb8",
+      "bytes": 29914
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/model_methods.json": {
+      "sha256": "5e1e785acad5a3f8dccd99337d2c2d3ded304ea8c2e153f02f99968628e4926a",
+      "bytes": 2743
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/LCMS_corrected_environment_values.csv": {
+      "sha256": "b77da8108aca5521f790dd7eea2c2a3c9da9336cc9fe9db88de760dbba7309d8",
+      "bytes": 1632909
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/LCMS_value_QC_corrected.csv": {
+      "sha256": "9dcf1e8815ff4c28b579dc3b41f1096c34edd060f4990c8075e6c3308a12da76",
+      "bytes": 24382
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/id_matching_log.csv": {
+      "sha256": "0fb2da93d9951d27f19e522a9b201e488c861654d0a16254fa390af882be7627",
+      "bytes": 1385
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_AA_index.npz": {
+      "sha256": "6d248de928c440bc834fef5aaaef829b78b2e5560a7f7423685c11bf2ffc7a60",
+      "bytes": 29669
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_absolute_Linoleic_acid.npz": {
+      "sha256": "e59e3ba9979723f87411dec8906a16f3df6b0bf78c65e68bc8656afb059a6ebd",
+      "bytes": 5331
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_absolute_Oleic_acid.npz": {
+      "sha256": "e733a0d95df6513ed1cc9f16289bc629029f836a054cba988e458b397585cd0c",
+      "bytes": 5370
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_absolute_Palmitic_acid.npz": {
+      "sha256": "ba7e3c5b7e4a6e2422c21b98549c00ffb7a231cc886746bc12c662cdb78fe1fc",
+      "bytes": 5339
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_free_Linoleic_acid.npz": {
+      "sha256": "5c908a77a595b3225cc4f8bd6bae0162000cfb0a79c03f205322ad7f7c9a3471",
+      "bytes": 4996
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_Linoleic_acid.npz": {
+      "sha256": "1429db884f08b7ab7a07a5c0fffc65e33df48f4fb46bb56e39a1d39bef6167fb",
+      "bytes": 5307
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_log2_Oleic_Linoleic.npz": {
+      "sha256": "c83cf168c92981e01edc43d5491aa66e44d4a8c6cd4fa9e29d6a1d329b959feb",
+      "bytes": 5334
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_Lysine.npz": {
+      "sha256": "70d06d1c81a078cd1e177662cbf4e118692c41bcb25ac4b1a1fcf2a52c3729d8",
+      "bytes": 4967
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_Methionine.npz": {
+      "sha256": "26589395752e41d15c970396b418f2ab0dec1a93d4fc88663909bd9650770e0f",
+      "bytes": 4248
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_Oleic_acid.npz": {
+      "sha256": "95620ede1288804b63bc7f16e67b92773d1d67e3902ddc550caab9348dcb0286",
+      "bytes": 5307
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_Palmitic_acid.npz": {
+      "sha256": "0d3d205877a2bf8ec08327445ee3676b9b55f3caa1fa54df12b6a98b28ca0454",
+      "bytes": 5303
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_total_AA_index.npz": {
+      "sha256": "7693109e36d236290e62903f8911b79c3d2405d327d7883e18866e6782c9eefd",
+      "bytes": 35619
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_total_Lysine.npz": {
+      "sha256": "b82d32ab0cbf24166763f5237b8a83002d14b0526609ac043971bad852e8aa1d",
+      "bytes": 5185
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_total_Methionine.npz": {
+      "sha256": "93bfb2bd91c4dfdb381b8146a4bcbf4b467a15156d9afc5294540e46a32e8fd3",
+      "bytes": 5206
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/checkpoints/data_total_oil.npz": {
+      "sha256": "38b29d2319d48489edcd71cf582f47a238c125604677f2f9819791f35af1ad8d",
+      "bytes": 5336
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/checkpoints/data_AA_index.npz": {
+      "sha256": "988d1d8a26debbd51c63831c6ba4c60d048f9c023a89351aa0063bcf899e567d",
+      "bytes": 29987
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/checkpoints/data_Lysine.npz": {
+      "sha256": "70d06d1c81a078cd1e177662cbf4e118692c41bcb25ac4b1a1fcf2a52c3729d8",
+      "bytes": 4967
+    },
+    "maize_project/reports/step10_20261024/amp_kernel/lcms_fix/checkpoints/data_Methionine.npz": {
+      "sha256": "c7b1ef5bc5345b1d33c917902f34078f91c27ea521ecca59d5d78b583d0efc9b",
+      "bytes": 4631
+    }
+  },
+  "input_audit_rule": "before any model: verify the sha256 of this protocol, every shared_code file, every inputs file and every indirect_inputs file that the task reads. During the run install a Python audit hook (sys.addaudithook, event 'open', as step10 stage10_runtime) that hashes every file opened for reading at first read; at the end re-hash all read files. Acceptance requires (1) every read file that is listed here matches its protocol hash, (2) no read file changed during the run. Files read but not listed are reported with their hashes in input_manifest_observed.json; they are not failures (the lead adds them to the step12 protocol). Files passed to R subprocesses are written by the Python driver and hashed.",
+  "inherited_rules": [
+    "CUBIC 390 analysis lines (a390) with the frozen random and genetic (Ward-25) 5x3 nested partitions",
+    "L1 labels = frozen order spline on outer-training rows; L1_all (fit once on all rows) only for heritability and GWAS",
+    "989 extended lines, grm_1379, frozen tau = 0.6773 for the genetic scheme",
+    "Ward-50 cluster-bootstrap weights B = 10,000 for the 390 lines",
+    "reference G+T model = step4 reduced stack Reduced_T_Gext (ridge_full_T + GE4_gblup_ext + GE5_rkhs_ext, NNLS with intercept)",
+    "T alpha grid cc.ALPHAS; GBLUP alpha grid r4.FINE_ALPHAS; RKHS bandwidths h in {0.25, 0.5, 1, 2, 4}",
+    "kernel: step8 B setup (kernel_log2.csv, kernel_data.npz, grm_kernel.npy, partitions_kernel_{random,genetic}.json, bootstrap_weights_kernel.npy); kernel L1 = frozen order spline on the seed sample number fitted on outer-training rows; kernel G stack = GBLUP (r4.FINE_ALPHAS) + RKHS (h in {0.25,0.5,1,2,4}) + NNLS",
+    "external alignment conventions of step 5 (reports/step5_20261010/external; files in data/cubic/external/external/aligned): dosage of allele a2 of cubic_grid_alleles.tsv, flip handling as recorded, AMP-shared grid of 38,491 markers",
+    "step8 kernel GWAS: full-GRM P3D/EMMAX (r7.lmm_null + r7.gls_scan), label-free M_eff = 12,034 over 90,256 markers, threshold 0.05 / M_eff = 4.155e-6"
+  ],
+  "label_rule": "all primary tests use the frozen L1 labels (leaf) and the step8 kernel L1; L2 appears only in T2 (FFA re-test) and can become a kernel default only from step12 through the T2 adoption rule",
+  "decision_rules": {
+    "contrast": "improvement = Holm p < 0.05 AND dR2 >= 0.01 AND CI lower > 0; worse = CI upper < 0; else no clear change (inherited from step6)",
+    "absolute_predictability": "predictable = Holm p < 0.05 (one-sided, R2 > 0) AND R2 >= 0.05 AND CI lower > 0; not predictable = CI upper < 0.02; otherwise weak / uncertain",
+    "bootstrap_p": "one-sided p = (1 + #{b: stat_b <= 0}) / (B + 1) with the stated cluster-bootstrap weights; Holm only within each named primary family",
+    "fdr": "BH q < 0.05 for secondary panels",
+    "language": "projections beyond the observed n are model-based estimates: report the range across curve forms and never present them as findings; GC-MS free fatty acids and free amino acids are lipid-related and protein-related primary metabolites, not a lipidome or proteome",
+    "external_transfer": "transfer = Holm p < 0.05 (one-sided permutation test of r > 0, 10,000 permutations) AND r >= 0.10 AND bootstrap CI lower > 0 (B = 10,000 over lines); no transfer = CI upper < 0.10; otherwise inconclusive",
+    "planning_estimates": "every projected or expected dR2 (tasks 1 and 7) is a planning estimate: report the min-max range across curve forms and never present it as a finding",
+    "permutation_excess": "run-day specific = Holm p < 0.05 (one-sided permutation p = (1 + #{k: R2_perm_k >= R2_true}) / (N + 1)) AND excess = R2_true - mean_k R2_perm_k >= 0.01; not specific = p >= 0.05; otherwise specific but small",
+    "adoption_general": "a new model replaces the deployed model for a target only if its primary contrast is an improvement in at least one scheme and is not worse in the other; otherwise the deployed model stays and the result is reported",
+    "not_assessed": "targets or cells that could not be run (missing data, failed gate, skipped optional method) are reported as 'not assessed', never as no effect"
+  },
+  "frozen_baseline_gate": "every task first reproduces the frozen predictions of the deployed baselines it compares against: kernel G_stack outer predictions for the 9 kernel primary targets x 2 schemes (step8 kernel/preds/G_stack__*__L1.csv, max |diff| <= 1e-6); leaf ridge_full_T, GE4_gblup_ext, GE5_rkhs_ext and Reduced_T_Gext outer predictions for the leaf targets used (step4 family files via r5.r4_family_path; ratios via step6 ratio preds; tolerance as step8 gate A0, r8_gate_A0.csv); stop and report on failure",
+  "targets": {
+    "leaf_primary": [
+      "D-glucose",
+      "Fructose",
+      "D-malic acid",
+      "log2(Glc/Suc)",
+      "log2(Fru/Suc)"
+    ],
+    "leaf_secondary": [
+      "Trans-Aconitic acid",
+      "Sucrose",
+      "log2(Hex/Suc)"
+    ],
+    "kernel_primary": [
+      "Sucrose",
+      "Raffinose",
+      "Oleic acid",
+      "Linoleic acid",
+      "Palmitic acid",
+      "log2(Oleic/Linoleic)",
+      "Lysine",
+      "Methionine",
+      "AA_index"
+    ],
+    "AA_index": "18 proteinogenic free amino acids (Ala, Arg, Asn, Asp, Glu, Gly, His, Ile, Leu, Lys, Met, Phe, Pro, Ser, Thr, Trp, Tyr, Val), z-scores from outer-training rows (step8)",
+    "cross_cohort_primary": [
+      "D-glucose",
+      "Fructose",
+      "D-malic acid"
+    ],
+    "cross_cohort_secondary": [
+      "log2(Glc/Suc)",
+      "log2(Fru/Suc)",
+      "log2(Hex/Suc)",
+      "Sucrose"
+    ],
+    "ffa_primary": [
+      "Oleic acid",
+      "Linoleic acid",
+      "log2(Oleic/Linoleic)"
+    ],
+    "amp_mapped": {
+      "Lysine": "P012 LC-MS (T4b lcms_fix)",
+      "Methionine": "P012 LC-MS (T4b lcms_fix; AMP h2 0.25, CI 0-0.55)",
+      "AA_index": "P012 LC-MS (T4b lcms_fix)",
+      "Oleic acid": "P012 oil composition",
+      "Linoleic acid": "P012 oil composition",
+      "Palmitic acid": "P012 oil composition",
+      "log2(Oleic/Linoleic)": "P012 oil composition",
+      "Sucrose": "not measured in AMP (not assessed)",
+      "Raffinose": "not measured in AMP (not assessed)"
+    }
+  },
+  "tasks": {
+    "T1_kernel_loci": {
+      "folder": "kernel_loci",
+      "bridge_id": "20261025-12_r11_kernel_loci",
+      "hypothesis": "H1: for kernel targets with large-effect loci (step8 full-data GWAS: Methionine 3 loci, log2(O/L) 2, Raffinose 2, Sucrose/Linoleic acid/Lysine/AA_index 1 each), modelling in-fold GWAS lead SNPs as fixed effects improves the deployed G-only kernel model (G_stack), mainly under the genetic scheme where polygenic relationships transfer poorly",
+      "data": "step8 kernel setup (kernel_data.npz, grm_kernel.npy, partitions_kernel_{random,genetic}.json, bootstrap_weights_kernel.npy, step8 kernel L1 rule); genotypes_npz (cubic_grid20kb.npz, 90,256 AGPv3 markers, dosage of allele a2 as in step8) for the 1,327 kernel lines in kernel_data.npz order",
+      "in_fold_gwas": "for every training set of the nested design (5 outer-training sets and their 3 inner-training sets per scheme = 20 per target and scheme): P3D/EMMAX as step8 (r7.lmm_null null variance ratio with intercept only, r7.gls_scan over all grid markers) on the training rows only, with the training-row block of grm_kernel and the L1 labels the frozen kernel design uses for those rows; skip markers with training-row MAF < 0.05; nothing from the evaluation rows of that fit",
+      "lead_selection": "threshold p < 4.155e-6 (0.05 / 12,034); greedy clumping by ascending p: accept a marker that passes, lies > 2 Mb from every accepted lead on its chromosome and has r2 < 0.1 (training rows) with every accepted lead within 10 Mb; at most 5 leads; zero leads allowed (then GBLUP_FE = GBLUP)",
+      "component_GBLUP_FE": "GBLUP with unpenalised fixed effects: y = 1 mu + X_L beta + g + e solved by GLS with V = K_RR + alpha I plus the BLUP of g; alpha from r4.FINE_ALPHAS chosen by the same inner CV as the frozen GBLUP component (inner fits use inner-training GWAS leads); test prediction mu + X_L,test beta + K_test,R V^-1 (y - 1 mu - X_L beta); gate: with zero leads it equals the frozen GBLUP component within 1e-6",
+      "model_G_stack_FE": "NNLS stack with intercept of {GBLUP, RKHS, GBLUP_FE} on inner out-of-fold predictions exactly as km.nnls_stack; baseline = frozen G_stack {GBLUP, RKHS}",
+      "primary_families": {
+        "F11a_kernel_FE": "R2(G_stack_FE) - R2(G_stack), 9 kernel primary targets x 2 schemes = 18, rule 'contrast'"
+      },
+      "secondary": {
+        "S1a": "GBLUP_FE - GBLUP (components alone), BH",
+        "S1b": "lead counts and positions per fold; recovery of each step8 full-data locus (within 2 Mb) across the 10 outer-training sets; descriptive",
+        "S1c": "threshold p < 1e-5 (at most 5 leads): G_stack_FE5 - G_stack, BH",
+        "S1d_BayesB": "BGLR BayesB on the outer-training rows of each outer fold (no inner CV, no stacking): nIter 6,000, burnIn 1,000, thin 5, BGLR default priors, seed 20261025 + outer fold; R2(BayesB) - R2(GBLUP component), BH; runtime rule: pilot one fit; if 90 fits (at most 6 concurrent single-threaded R processes, total RAM <= 8 GB) project > 240 min use every second grid marker (declared deviation); if R/BGLR cannot be made available within 30 min skip with a declared deviation (not assessed)",
+        "S1e_AMP_set": "external discovery in AMP: P3D/EMMAX on all AMP lines with genotype and the step10 primary AMP trait (targets.amp_mapped; LC-MS with the T4b lcms_fix corrections) on amp507_on_AMPshared_grid.npz with K_amp_shared.npy; report AMP n, h2 and leads passing 0.05 / M_eff(AMP) (step8 M_eff method); SNP set S = CUBIC grid markers within +/-250 kb of the top 10 AMP leads after 2-Mb clumping (regardless of significance); K_S = VanRaden GRM on S over the 1,327 kernel lines; K_w = (1 - w) grm_kernel + w K_S, w in {0, 0.1, 0.25, 0.5} by inner CV; GBLUP(K_w) - GBLUP(grm_kernel) on the outer folds for the 7 mapped targets x 2 schemes, BH; Sucrose and Raffinose not assessed (no AMP data)"
+      },
+      "outputs_specific": [
+        "leads_per_fold.csv",
+        "locus_recovery.csv",
+        "amp_gwas_leads.csv",
+        "amp_snp_sets.json",
+        "bayesb_metrics.csv or a declared deviation",
+        "preds/ for G_stack_FE, GBLUP_FE, G_stack_FE5, BayesB, GBLUP_Kw"
+      ]
+    },
+    "T3_cross_cohort": {
+      "folder": "cross_cohort",
+      "bridge_id": "20261025-13_r11_cross_cohort",
+      "hypothesis": "H3: adding the 653 WiDiv lines with paired leaf T and labels (NE2020, VT) as auxiliary training rows improves CUBIC T-based prediction (T-only and the deployed G+T stack) of D-glucose, Fructose and D-malic acid on the frozen CUBIC folds (T+M training rows per fold rise from about 312 to about 965)",
+      "prior_work": "step3 joint WiDiv+CUBIC training targeted WiDiv sucrose (no deployable gain); step5 transfer of CUBIC G+T to WiDiv: glucose r 0.246, fructose 0.150, malic acid 0.010. Here CUBIC is the target cohort and inner CV chooses how much WiDiv to use",
+      "data": "CUBIC: the step10 leaf objects (a390, frozen 5x3 random and genetic Ward-25 partitions, fold-wise L1 labels, the frozen ridge_full_T representation, frozen GE4_gblup_ext / GE5_rkhs_ext components); WiDiv: step7 setup expr_widiv_t5.npy (WiDiv T after the frozen T5 hook, CUBIC kept-gene order), widiv_phenotypes_L1.csv, widiv_ids.csv, widiv_covariates.csv; reverse analysis: WiDiv frozen paired653 partitions (r3c.load_widiv -> pipeline_core.frozen_partitions) and bootstrap_clusters_widiv.csv",
+      "gates": [
+        "WiDiv gene order equals the 23,964 CUBIC kept genes of ridge_full_T",
+        "the CUBIC-only block of the joint linear kernel reproduces the frozen ridge_full_T kernel (cc.T_kernel('full')) within 1e-8 absolute",
+        "w = 0 reproduces T_base inner and outer predictions within 1e-6 absolute"
+      ],
+      "representation": "CUBIC rows: exactly the frozen ridge_full_T representation; WiDiv rows: each gene re-standardised within WiDiv (mean 0, SD 1 over 653 lines; zero-SD genes set to 0) and then given the same per-gene scaling and 1/p kernel normalisation as the CUBIC representation; labels: CUBIC L1 z-scored with the CUBIC training rows of that fit, WiDiv L1 z-scored over its finite rows; predictions back-transformed with the CUBIC training mean and SD",
+      "models": {
+        "T_base": "frozen ridge_full_T",
+        "T_XC": "weighted ridge (dual form) on CUBIC training rows (weight 1) plus all WiDiv rows with a finite label (weight w), w in {0, 0.05, 0.1, 0.25, 0.5, 1}, alpha in cc.ALPHAS, (w, alpha) chosen jointly by the frozen inner CV on CUBIC inner folds; WiDiv rows are training-only, never validation",
+        "GT_XC": "NNLS stack with intercept of {T_XC, GE4_gblup_ext, GE5_rkhs_ext} on inner OOF predictions exactly as Reduced_T_Gext; baseline GT_base = frozen Reduced_T_Gext",
+        "T_prior (secondary)": "ridge on CUBIC training rows shrunk toward gamma * beta_W (beta_W: ridge on all WiDiv, alpha_W by 5-fold CV within WiDiv, seed 20261025), gamma in {0, 0.25, 0.5, 1}, alpha by inner CV; plus its GT stack",
+        "direct (secondary)": "beta_W applied to CUBIC test rows with a linear calibration fitted on CUBIC training rows (domain-shift diagnostic)"
+      },
+      "primary_families": {
+        "F11e_XC_T": "R2(T_XC) - R2(T_base), 3 targets x 2 schemes = 6, rule 'contrast'",
+        "F11f_XC_GT": "R2(GT_XC) - R2(GT_base), 6, rule 'contrast'"
+      },
+      "secondary": {
+        "S3a": "the same contrasts for log2(Glc/Suc), log2(Fru/Suc), log2(Hex/Suc) (CUBIC ratio labels and baselines as step6; WiDiv ratios from its L1 table) and Sucrose, BH",
+        "S3b_reverse": "WiDiv as target: ridge on WiDiv T5 with the frozen paired653 partitions (baseline) versus adding all 390 CUBIC lines with weight w (same grid), WiDiv L1 labels, Ward bootstrap over bootstrap_clusters_widiv.csv (B = 10,000), 3 primary targets x 2 schemes, BH; WiDiv L1 is an all-row technical label (state this)",
+        "S3c": "inner-selected w per fold and target; implied effective added sample size w x n_WiDiv",
+        "S3d_rule2_within_day": "for T_base, T_XC, G_ext (frozen GE stack), GT_base and GT_XC: within-run-day R2 on CUBIC test rows (test labels and predictions centred within leaf injection day inj_date; days with a single test line excluded from this metric), Ward-50 bootstrap CI; T - G and GT - G gaps under the standard and the within-day metric (step11 design rule 2: non-genetic variance shared by T and M)"
+      },
+      "outputs_specific": [
+        "selected_w.csv",
+        "within_day_metrics.csv",
+        "reverse_widiv_metrics.csv",
+        "preds/ for T_XC, GT_XC, T_prior, GT_prior, direct"
+      ]
+    },
+    "T2_ffa_l2_retest": {
+      "folder": "ffa_l2_retest",
+      "bridge_id": "20261025-14_r11_ffa_l2",
+      "hypothesis": "H2: the step10 gains of run-day cleaning for kernel free fatty acids (random scheme dR2: Linoleic acid +0.097, log2(O/L) +0.058, Oleic acid +0.040; Holm p 0.002-0.016) require the real run-day structure: R2(L2, true days) > R2(L2, permuted days)",
+      "reuse": "step10 label_cleaning scripts (stage10_l2.Cleaner, the kernel path of stage10_models, stage10_negative_control.score_perm, stage10_eigen_cache) imported unmodified from their folder with only output and cache paths redirected to this task, as step10 did with step8 code; record hashes",
+      "gate": "reproduce the step10 kernel G_stack R2 for L1 and for L2 with true days, 9 kernel primary targets x 2 schemes (label_cleaning/metrics_all.csv), within 1e-6 absolute; stop on failure",
+      "permutations": "run-day labels permuted among the 1,327 kernel samples with day sizes preserved, seed 20261100 + k (k = 0..N-1; disjoint from the step10 seeds 20261024-20261043); each permutation runs the complete step10 L2 pipeline (fold-wise REML on training rows, training and evaluation labels, kernel G stack refit); N = 500 if the pilot (first permutation over the primary cells) projects <= 300 min at 8 threads, else N = 200 (runtime-only rule, fixed before any permuted statistic is inspected)",
+      "statistic": "per target x scheme: excess = R2(L2 true) - mean_k R2(L2 perm k); one-sided p = (1 + #{k: R2_perm_k >= R2_true}) / (N + 1); report the 2.5, 50 and 97.5% quantiles of R2_perm",
+      "primary_families": {
+        "F11d_FFA_L2_excess": "Oleic acid, Linoleic acid, log2(Oleic/Linoleic) x 2 schemes = 6, rule 'permutation_excess'"
+      },
+      "secondary": {
+        "S2a": "the other 6 kernel primary targets (incl. Palmitic acid) with 100 permutations (seeds 20261100 + k), BH",
+        "S2b_same_label": "the true-versus-permuted comparison for models trained on L2 but evaluated against L1 test labels (model-only effect), all 9 targets, BH"
+      },
+      "adoption_rule": "from step12 L2 becomes the default kernel label for target t (target-specific; replaces the step10 all-kernel rule) only if (1) its step10 F2k verdict was an improvement in at least one scheme, (2) its F11d verdict is 'run-day specific' in that scheme, (3) no F2k or F11d result for t is worse, (4) dh2 >= 0 in step10 h2_L1_L2.csv; otherwise L1 stays; the leaf stays L1",
+      "outputs_specific": [
+        "permutation_R2.csv (one row per target x scheme x permutation)",
+        "excess_tests.csv",
+        "adoption_decision.json"
+      ]
+    },
+    "T4_multitrait": {
+      "folder": "multitrait",
+      "bridge_id": "20261025-15_r11_multitrait",
+      "hypothesis": "H4: multi-trait genomic prediction that borrows information from genetically correlated metabolites measured on the training lines improves the deployed G-only models in the CV1 setting (test lines have no metabolite data) for the primary leaf and kernel targets",
+      "data": "leaf: 1,379 lines (a390 + 989 extended) with 85 GC-MS compounds (leaf_metabolome85_log2.csv), grm_1379, frozen G_ext design (extended-fold tau rule); kernel: 1,327 lines, kernel_data.npz Y (85 compounds; the 68 QC-passed targets form the auxiliary pool), grm_kernel, step8 kernel design",
+      "labels": "targets: frozen leaf L1 / step8 kernel L1; auxiliaries: the same order-spline L1 rule of their tissue on the same training rows; derived targets (ratios, AA_index) and the target compound itself are never auxiliaries; auxiliaries need >= 98% finite values on the training rows",
+      "auxiliary_selection": "training rows of each fit only: single-trait REML GBLUP (r7.lmm_null) for the target and every candidate; rank by |Pearson r| of in-sample BLUPs; top m, m in {0, 2, 5, 10} chosen by inner CV",
+      "component_MT_GBLUP": "Y = 1 mu' + G + E with vec(G) ~ N(0, Sigma_g (x) K), vec(E) ~ N(0, Sigma_e (x) I) on training rows with complete target and selected auxiliaries; Sigma_g, Sigma_e by EM-REML after eigen-rotation of K_RR (<= 500 iterations, tolerance 1e-6 on the log-likelihood, eigenvalue floor 1e-6 x trace / t); test prediction = target column of E[G_test | Y_R]; leaf: training rows = a390 outer-training + allowed extras exactly as G_ext",
+      "gates": [
+        "m = 0 equals single-trait REML GBLUP within 1e-6",
+        "simulation recovery (t = 3, first 1,000 kernel lines of grm_kernel, known Sigma_g and Sigma_e, seed 20261025): estimates within 15% of the truth"
+      ],
+      "models": "leaf G_ext_MT = NNLS stack with intercept of {GE4_gblup_ext, GE5_rkhs_ext, MT_GBLUP_ext}; kernel G_stack_MT = NNLS stack of {GBLUP, RKHS, MT_GBLUP}; baselines frozen G_ext (Reduced_Gext_only) and G_stack",
+      "primary_families": {
+        "F11g_MT_leaf": "R2(G_ext_MT) - R2(G_ext), 5 leaf primary x 2 schemes = 10, rule 'contrast'",
+        "F11h_MT_kernel": "R2(G_stack_MT) - R2(G_stack), 9 kernel primary x 2 schemes = 18, rule 'contrast'"
+      },
+      "secondary": {
+        "S4a": "MT_GBLUP - single-trait GBLUP (components), BH",
+        "S4b_cross_tissue": "kernel targets with leaf auxiliaries and leaf targets with kernel auxiliaries (lines with both tissues), same selection rule, BH",
+        "S4c_MegaLMM": "optional: if R and MegaLMM (GitHub; needs Rtools) install under the step11 download folder within 45 min: all within-tissue QC-passed compounds jointly, K = tissue GRM, 15 factors, burn-in 2,000, 2,000 retained samples thinned by 2, outer folds only, versus single-trait GBLUP, BH; otherwise a declared deviation (not assessed)",
+        "S4d": "selected m and auxiliaries per fold"
+      },
+      "outputs_specific": [
+        "selected_auxiliaries.csv",
+        "mt_variance_components.csv",
+        "simulation_check.json",
+        "preds/ for G_ext_MT, G_stack_MT, MT_GBLUP, cross-tissue variants"
+      ]
+    },
+    "T5_augmentation_review": {
+      "folder": "augmentation_review",
+      "scope": "(a) technical-noise / batch-aware augmentation for small-n transcriptome-to-metabolite models; (b) synthetic augmentation (GAN/VAE/diffusion/mixup) and pseudo-labelling for omics regression, set against our own negative evidence; (c) DNA language-model or functional-annotation SNP priors for plant genomic prediction (PlantCaduceus/GPN-type zero-shot scores, annotation-weighted GBLUP, BayesRC), including availability of precomputed maize B73 scores; (d) cross-population and multi-population genomic prediction; (e) other ways to increase the effective sample size without new data",
+      "deliverables": [
+        "data_augmentation_and_priors_survey.md (Chinese; per method: principle, evidence with DOI, reported gain and design with optimism checks, fit to our data, cost, recommendation test-now / later / no)",
+        "methods_table.csv"
+      ]
+    },
+    "T6_replicate_sampling": {
+      "folder": "sequencing_plan",
+      "content": "add a replicate-sampling layer to the step10 resequencing plan: GC-MS bridge (reference) samples on every run day and duplicate samples, RNA-seq duplicates across flowcells, rationale from step8 A1 / step10 T2 run-day effects and from this step's T2; sample counts and costs with the step10 cost_inputs.csv placeholders",
+      "deliverables": [
+        "replicate_sampling_plan.md",
+        "replicate_design.csv"
+      ]
+    },
+    "T7_synthesis": {
+      "folder": "synthesis",
+      "content": "Step 11 report.md with all primary families, evidence-matrix rows, summary figure, archive"
+    }
+  },
+  "primary_families_all": {
+    "F11a_kernel_FE": 18,
+    "F11d_FFA_L2_excess": 6,
+    "F11e_XC_T": 6,
+    "F11f_XC_GT": 6,
+    "F11g_MT_leaf": 10,
+    "F11h_MT_kernel": 18,
+    "total": 64,
+    "note": "Holm within each family only; BayesB, AMP SNP-set kernel, MegaLMM, cross-tissue and reverse transfer are secondary (BH) because their nested versions are computationally infeasible or exploratory"
+  },
+  "execution": {
+    "bridge_order": [
+      "T1",
+      "T3",
+      "T2",
+      "T4"
+    ],
+    "bridge_note": "the watcher runs one task at a time in file-name order; all four may be queued",
+    "review": "the lead reviews every deliverable (item-by-item review) and records accept / revise in reports/step11_20261025/reviews/step11_review.md; a task that fails a gate is re-queued only after the cause is fixed",
+    "each_task": "verify hashes first (input_audit_rule); resumable with checkpoints; <= 8 GB RAM and <= 8 threads in total (R processes included); temporary files under the step-11 tmp folder; write only inside the task folder and data/cubic\\external\\step11; never delete or modify earlier-step files; independent recomputation of every primary statistic from the saved predictions",
+    "descriptor": {
+      "effort": "max",
+      "sandbox": "workspace-write",
+      "timeouts_min": {
+        "T1": 600,
+        "T3": 240,
+        "T2": 720,
+        "T4": 600
+      }
+    }
+  },
+  "outputs": {
+    "root": "maize_project/reports/step11_20261025",
+    "downloads": "data/cubic/external/step11",
+    "meta": "data/cubic/meta/step11",
+    "folders": [
+      "kernel_loci",
+      "cross_cohort",
+      "ffa_l2_retest",
+      "multitrait",
+      "augmentation_review",
+      "sequencing_plan",
+      "synthesis",
+      "reviews"
+    ],
+    "required_per_task": [
+      "Chinese results_summary.md (list all deviations at the beginning)",
+      "summary.json",
+      "metrics_all.csv",
+      "contrasts.csv (family, p, p_holm, verdict)",
+      "preds/ in the standard format where applicable",
+      "figures png + pdf (figure-style colours: T #D9782D, G #2F6DB5, G+T #7B4FA3, grey #8C8C8C)",
+      "input_manifest_observed.json (audit hook)",
+      "gates.json"
+    ]
+  },
+  "deviations": "every departure from this protocol is listed at the top of results_summary.md with reason and consequence; a departure that changes a primary family (targets, tests, partitions or decision rules) requires stopping and reporting before results are computed",
+  "gate_tolerance_note": "numerical gates are absolute tolerances on predictions or R2; differences below the tolerance from thread-order effects pass; a larger difference stops the task before any new-model result is computed",
+  "revision_note": "2026-10-25: before any task ran, the bridge timeouts for T1/T2/T4 were raised after a runtime review (T2 permutations and T1 BayesB could exceed 7 h); no scientific content changed"
+}

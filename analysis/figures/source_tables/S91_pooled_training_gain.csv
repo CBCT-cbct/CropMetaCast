@@ -1,0 +1,12 @@
+crop,group,D_pool,lo,hi,short
+rice,"Rice (HZAU), leaf, japonica",0.0097378024055854,0.0056498514580542,0.011986106421768,"Rice leaf, japonica"
+rice,"Rice (HZAU), leaf, indica",0.0015990448952263,-0.0002236948709633,0.0030602169245962,"Rice leaf, indica"
+rice,"Rice (HZAU), grain, japonica",0.0036789521067851,0.0015852809101478,0.0064289201540506,"Rice grain, japonica"
+rice,"Rice (HZAU), grain, indica",-0.0006152126189579,-0.0020531005839303,0.0007458712322032,"Rice grain, indica"
+maize,"Maize AMP, tropical/subtropical → temperate",0.024900677691747,0.0110031604,0.0595260617,AMP trop. → temp.
+maize,"Maize AMP, temperate → tropical/subtropical",0.0367418928875806,0.0136484722,0.0550212442,AMP temp. → trop.
+maize,"Maize WiDiv, temperate field corn->Sweet corn",0.1166752022227336,-0.0511401928,0.2386316635,WiDiv → sweet corn
+maize,"Maize WiDiv, temperate field corn->Popcorn",0.0903824110193492,-0.0620629655,0.2229374515,WiDiv → popcorn
+maize,"Maize WiDiv, temperate field corn->Tropical",0.0100069763795341,-0.1599827273,0.1833263345,WiDiv → tropical
+canola,"Canola RIPR, winter → spring type",0.0454372001,0.0275523928,0.0665151041,RIPR winter → spring
+canola,"Canola RIPR, spring → winter type",0.0572429364334816,0.0247329665,0.078235194,RIPR spring → winter

@@ -1,0 +1,10 @@
+population,statistic,n,estimate,ci_lo,ci_hi
+Flagleaf_WW,"spearman_rho(internal R2, blind R2)",89,0.796441947566,0.680562501249,0.869112769898
+Flagleaf_WW,median(blind R2 - internal R2),89,0.0541076742522,0.033757613466,0.07492103680910001
+Flagleaf_WW,median_absolute_difference,89,0.0661834790522,0.0467849184219,0.085092839883
+Flagleaf_WL,"spearman_rho(internal R2, blind R2)",89,0.8329588014979999,0.734639170445,0.892921143242
+Flagleaf_WL,median(blind R2 - internal R2),89,0.0437463176096,0.013434073993,0.0606218390001
+Flagleaf_WL,median_absolute_difference,89,0.0677211977674,0.0541387401268,0.0839885206452
+Flagleaf_WLminusWW,"spearman_rho(internal R2, blind R2)",89,0.585631596868,0.401888270309,0.735181465336
+Flagleaf_WLminusWW,median(blind R2 - internal R2),89,0.0278445208693,0.0111267413,0.0404277912894
+Flagleaf_WLminusWW,median_absolute_difference,89,0.0471299873496,0.0350888299305,0.0631332725835

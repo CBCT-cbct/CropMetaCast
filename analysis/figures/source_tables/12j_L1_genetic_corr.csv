@@ -1,0 +1,33 @@
+part,direction,predictor,spearman_rho,rho_lo,rho_hi,n_compounds,slope,slope_lo,slope_hi,intercept,median,median_lo,median_hi
+Spearman correlation with cross-tissue r,HZAU leaf->grain,r_g,0.5288798761731226,0.3618649874878272,0.6698167876569842,107,,,,,,,
+Spearman correlation with cross-tissue r,HZAU leaf->grain,r_p,0.8327073305452537,0.7534040619929452,0.8871254436341909,115,,,,,,,
+Spearman correlation with cross-tissue r,HZAU leaf->grain,r_expected,0.5690844256352985,0.4045920035085512,0.7077407049042674,107,,,,,,,
+Spearman correlation with cross-tissue r,HZAU leaf->grain,h2_target,0.3667482048449459,0.1804918446293443,0.5306451316145642,115,,,,,,,
+Spearman correlation with cross-tissue r,HZAU leaf->grain,h2_source,0.1687366842894342,-0.017348291989817,0.3597709027185124,115,,,,,,,
+calibration slope,HZAU leaf->grain,calibration slope of r_cross on r_expected (OLS),,,,107,0.9741930535973836,0.8237965240449817,1.10896451070806,0.0398815176968142,,,
+median,HZAU leaf->grain,median r_g (h2 >= 0.05 in both tissues),,,,107,,,,,0.0797206903942959,0.0279344794654033,0.1459492161495207
+median,HZAU leaf->grain,median r_p,,,,115,,,,,0.024013851993237,-0.0087039778929839,0.0420217165537257
+Spearman correlation with cross-tissue r,HZAU grain->leaf,r_g,0.495905092184408,0.3126951188770668,0.6501472985183671,107,,,,,,,
+Spearman correlation with cross-tissue r,HZAU grain->leaf,r_p,0.8394302848575713,0.7611011161155015,0.8912796977209245,115,,,,,,,
+Spearman correlation with cross-tissue r,HZAU grain->leaf,r_expected,0.5372166382570193,0.3535048889415776,0.6858391068714107,107,,,,,,,
+Spearman correlation with cross-tissue r,HZAU grain->leaf,h2_target,0.2353034009311134,0.0408024640431561,0.4248685201077332,115,,,,,,,
+Spearman correlation with cross-tissue r,HZAU grain->leaf,h2_source,0.2632368026513059,0.0708321277089697,0.4493166063051194,115,,,,,,,
+calibration slope,HZAU grain->leaf,calibration slope of r_cross on r_expected (OLS),,,,107,0.964651740686985,0.7052314118572622,1.164716702754092,0.0351757304859064,,,
+median,HZAU grain->leaf,median r_g (h2 >= 0.05 in both tissues),,,,107,,,,,0.0797206903942959,0.0279344794654033,0.1459492161495207
+median,HZAU grain->leaf,median r_p,,,,115,,,,,0.024013851993237,-0.0087039778929839,0.0420217165537257
+Spearman correlation with cross-tissue r,CUBIC leaf->kernel (G),r_g,0.7219168428470755,0.5686311023671837,0.8125334399762058,44,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC leaf->kernel (G),r_p,0.6713265306122449,0.4571890408171568,0.8275382356298719,49,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC leaf->kernel (G),r_expected,0.7400986610288937,0.5824864543170813,0.8437496237562839,44,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC leaf->kernel (G),h2_target,-0.1129591836734693,-0.4142633794471909,0.1770753454380523,49,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC leaf->kernel (G),h2_source,0.170204081632653,-0.1477222365281525,0.4625548136899671,49,,,,,,,
+calibration slope,CUBIC leaf->kernel (G),calibration slope of r_cross on r_expected (OLS),,,,44,0.737828890854098,0.5309616244178209,0.9595141532014654,-0.0003740187518281,,,
+median,CUBIC leaf->kernel (G),median r_g (h2 >= 0.05 in both tissues),,,,44,,,,,1.775688919270109e-05,-0.1032108236118239,0.1058122552374107
+median,CUBIC leaf->kernel (G),median r_p,,,,49,,,,,-0.0037372448361443,-0.0282953724376383,0.0242714348091667
+Spearman correlation with cross-tissue r,CUBIC kernel->leaf (G),r_g,0.7843551797040168,0.6466350048915649,0.8634603148093761,44,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC kernel->leaf (G),r_p,0.7321428571428571,0.5149708957857982,0.8710423755236587,49,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC kernel->leaf (G),r_expected,0.7899929527836504,0.6261211309550212,0.891430649407405,44,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC kernel->leaf (G),h2_target,0.1540816326530612,-0.1654523301930491,0.4571954158456896,49,,,,,,,
+Spearman correlation with cross-tissue r,CUBIC kernel->leaf (G),h2_source,-0.0607142857142857,-0.3531405199235484,0.2452372869219944,49,,,,,,,
+calibration slope,CUBIC kernel->leaf (G),calibration slope of r_cross on r_expected (OLS),,,,44,1.087286539290982,0.8863409180559678,1.261185971689756,-0.0108081835764404,,,
+median,CUBIC kernel->leaf (G),median r_g (h2 >= 0.05 in both tissues),,,,44,,,,,1.775688919270109e-05,-0.1032108236118239,0.1058122552374107
+median,CUBIC kernel->leaf (G),median r_p,,,,49,,,,,-0.0037372448361443,-0.0282953724376383,0.0242714348091667

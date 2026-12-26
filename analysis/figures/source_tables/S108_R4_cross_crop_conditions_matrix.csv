@@ -1,0 +1,33 @@
+row,column,cell_text,category
+Maize CUBIC kernel,Signal assigned to genes,Curated genes in 10-Mb segments,yes
+Maize CUBIC kernel,Segregating large-effect enzyme alleles,"fad1 (FAD2), ZmAGA1, ZmMGL (3/9 targets)",yes
+Maize CUBIC kernel,"Named, pathway-mapped metabolites","9/9 named, 9/9 mapped",yes
+Maize CUBIC kernel,Enzyme concentration of the signal (fourth rule),Holds (3/9 targets),yes
+Canola RIPR leaf,Signal assigned to genes,Glucosinolate pathway genes (T),yes
+Canola RIPR leaf,Segregating large-effect enzyme alleles,CYP79 enzyme–product checks (T),yes
+Canola RIPR leaf,"Named, pathway-mapped metabolites","14/14 named, 14/14 mapped",yes
+Canola RIPR leaf,Enzyme concentration of the signal (fourth rule),Partial (only CYP79F1/F2 beyond random genes),partial
+Rice HZAU leaf,Signal assigned to genes,LD 134–305 kb,yes
+Rice HZAU leaf,Segregating large-effect enzyme alleles,93/278 named with top-locus share ≥ 0.2,yes
+Rice HZAU leaf,"Named, pathway-mapped metabolites","278/840 named, 181 KEGG",yes
+Rice HZAU leaf,Enzyme concentration of the signal (fourth rule),Holds (5/12 locus clusters vs 4.7%),yes
+Rice HZAU grain,Signal assigned to genes,LD 134–305 kb,yes
+Rice HZAU grain,Segregating large-effect enzyme alleles,20/309 named with top-locus share ≥ 0.2,partial
+Rice HZAU grain,"Named, pathway-mapped metabolites","309/837 named, 205 KEGG",yes
+Rice HZAU grain,Enzyme concentration of the signal (fourth rule),Partial (families 21/35; pathway 3/17),partial
+Rice210 RIL (flag leaf),Signal assigned to genes,LD ~2.1 Mb; microarray T,no
+Rice210 RIL (flag leaf),Segregating large-effect enzyme alleles,2/6 validated-enzyme compounds,partial
+Rice210 RIL (flag leaf),"Named, pathway-mapped metabolites","304/683 named, 184 KEGG",yes
+Rice210 RIL (flag leaf),Enzyme concentration of the signal (fourth rule),Partial (3/14 vs 4.3%; aglycone-dependent; not specific),partial
+Rice flag-leaf panel,Signal assigned to genes,Published QTL leads,yes
+Rice flag-leaf panel,Segregating large-effect enzyme alleles,4/89 with QTL R² ≥ 0.2,no
+Rice flag-leaf panel,"Named, pathway-mapped metabolites","89/89 named, 73 KEGG",yes
+Rice flag-leaf panel,Enzyme concentration of the signal (fourth rule),Not supported (direct 0/31),no
+Maize CUBIC leaf,Signal assigned to genes,Pathway sets (T),partial
+Maize CUBIC leaf,Segregating large-effect enzyme alleles,Not tested,untested
+Maize CUBIC leaf,"Named, pathway-mapped metabolites","66/66 named, 47 CornCyc",yes
+Maize CUBIC leaf,Enzyme concentration of the signal (fourth rule),Partial (T route),partial
+Canola IPK shoot,Signal assigned to genes,No gene annotation,no
+Canola IPK shoot,Segregating large-effect enzyme alleles,Not testable,untested
+Canola IPK shoot,"Named, pathway-mapped metabolites","64/154 named, pathway sets not built",partial
+Canola IPK shoot,Enzyme concentration of the signal (fourth rule),Not testable,untested

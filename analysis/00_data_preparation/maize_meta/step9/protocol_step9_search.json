@@ -1,0 +1,300 @@
+{
+  "protocol": "protocol_step9_search",
+  "version": 1,
+  "frozen_date": "2026-10-24",
+  "project_root": "maize_project",
+  "purpose": "Comprehensive search for public data that could improve the maize G/T->M prediction models. step8 showed bias-dominated error, a feature plateau, T > G at matched n, and the largest projected gains from new lines with matched G+T+M (S3), then re-measured lines (S1), then G+M only (S2). Prior searches (rounds 2, 5, 6, 8: 141 records, 151 distinct keys) found no public same-planting maize cohort with leaf RNA-seq plus leaf sugars beyond CUBIC. This step therefore searches by the ROUTE through which data would enter a model, not only for fully paired cohorts.",
+  "routes": {
+    "R1": {
+      "name_zh": "Leaf training set expansion",
+      "definition": "Maize leaf population data that can add training lines for the leaf targets: G+M (genotyped lines with per-line leaf metabolite values), T+M (leaf RNA-seq and leaf metabolites from the same planting), or G+T+M.",
+      "inclusion": ">=100 distinct lines with per-line leaf values for >=1 leaf target (glucose, fructose, malic acid, sucrose, aconitic acid). T+M must come from the same planting; G may come from another source if line identity is confirmed."
+    },
+    "R2": {
+      "name_zh": "CUBIC same-population supplement",
+      "definition": "Any additional data on CUBIC lines (about 1,404-1,428 inbreds), its 24 founders or CUBIC-derived hybrids: RNA-seq of any tissue, metabolomes of other tissues/years/environments, repeated leaf measurements, structural-variant or resequencing genotypes, multi-environment phenotypes.",
+      "inclusion": "Covers CUBIC lines or founders; no minimum size, but the number of CUBIC lines covered must be counted."
+    },
+    "R3": {
+      "name_zh": "Independent external validation",
+      "definition": "Independent maize cohorts with per-line leaf target values plus G (to test G models) or same-planting leaf T (to test T models).",
+      "inclusion": ">=50 lines with the required layers."
+    },
+    "R4": {
+      "name_zh": "Grain G+T",
+      "definition": "Maize kernel or seed population data with per-line kernel metabolites (the 9 kernel targets) plus G and/or kernel T (for example AMP 15-DAP kernels).",
+      "inclusion": ">=100 lines with M plus G or T."
+    },
+    "R5": {
+      "name_zh": "Priors and auxiliary features",
+      "definition": "Resources that could add information to G or T features without new labels: leaf eQTL/TWAS summary statistics, co-expression networks, pan-genome presence/absence or structural-variant genotype matrices, metabolic pathway annotations, multi-environment phenotypes for CUBIC.",
+      "inclusion": "Covers >=50% of CUBIC lines, or provides gene-level annotations mappable to B73 v5."
+    },
+    "R6": {
+      "name_zh": "Other crop multi-omics",
+      "definition": "Population cohorts in other species (rice, sorghum, wheat, barley, tomato, Arabidopsis, soybean and others) with per-line M plus T and/or G.",
+      "inclusion": ">=100 lines; same-tissue pairing preferred. Used for multi-species method tests and cross-species feasibility, not for direct maize training."
+    }
+  },
+  "targets": {
+    "leaf_primary": [
+      "Glucose",
+      "Fructose",
+      "Malic acid",
+      "log2(Glucose/Sucrose)",
+      "log2(Fructose/Sucrose)"
+    ],
+    "leaf_secondary": [
+      "Aconitic acid",
+      "Sucrose",
+      "log2((Glucose+Fructose)/Sucrose)"
+    ],
+    "kernel_primary": [
+      "Sucrose",
+      "Raffinose",
+      "Oleic acid",
+      "Linoleic acid",
+      "Palmitic acid",
+      "log2(Oleic/Linoleic)",
+      "Lysine",
+      "Methionine",
+      "AA_index (mean of 18 z-scored proteinogenic free amino acids)"
+    ],
+    "synonyms": {
+      "Glucose": [
+        "D-glucose",
+        "dextrose",
+        "glucopyranose",
+        "Glucose"
+      ],
+      "Fructose": [
+        "D-fructose",
+        "fructofuranose",
+        "Fructose"
+      ],
+      "Malic acid": [
+        "malate",
+        "L-malic acid",
+        "D-malic acid",
+        "Malic acid"
+      ],
+      "Sucrose": [
+        "saccharose",
+        "Sucrose"
+      ],
+      "Aconitic acid": [
+        "trans-aconitic acid",
+        "cis-aconitic acid",
+        "aconitate",
+        "aconitic acid"
+      ]
+    },
+    "cubic85_file": "data/cubic/meta/step9/cubic85_compounds.txt",
+    "note": "Ratios count as covered only when both numerator and sucrose are measured per line."
+  },
+  "tracks": {
+    "T1_sequence": {
+      "name_zh": "Sequencing library",
+      "sources": [
+        "NCBI E-utilities (bioproject, sra, biosample, gds)",
+        "ENA portal API (read_run, study, sample; tax_tree(4577))",
+        "EBI BioStudies/ArrayExpress and Expression Atlas",
+        "DDBJ DRA",
+        "CNCB-NGDC GSA, BioProject and OMIX",
+        "CNGB/CNSA (CNP projects)"
+      ],
+      "task": "Enumerate maize RNA-seq and resequencing projects with >=50 distinct genotypes (leaf first). Count distinct genotypes from sample tables, not from titles. Record tissue, stage, environment/year and any linked metabolite or genotype data."
+    },
+    "T2_metabolome": {
+      "name_zh": "metabolome library",
+      "sources": [
+        "MetaboLights",
+        "Metabolomics Workbench REST",
+        "MassIVE/GNPS",
+        "CNCB OMIX",
+        "iProX and PRIDE",
+        "Zenodo, Figshare, Dryad, Mendeley Data",
+        "CyVerse Data Commons"
+      ],
+      "task": "Find population-scale metabolome and proteome studies in maize (any tissue) and other cereals. Check whether per-line matrices can be downloaded, and compute overlap with the CUBIC 85 compounds, the leaf targets and the kernel targets."
+    },
+    "T3_literature": {
+      "name_zh": "Literature",
+      "sources": [
+        "Europe PMC REST (including preprints and full-text search)",
+        "PubMed E-utilities",
+        "CrossRef",
+        "bioRxiv API",
+        "Europe PMC citations/references endpoints for citation chasing",
+        "web_search for supplementary data and Chinese-language sources"
+      ],
+      "task": "Systematic search 2008-2026 on mGWAS, mQTL, eQTL, TWAS, population multi-omics, leaf carbohydrate GWAS/QTL and omics-based prediction. Chase citations forward and backward from the seed papers. Mine supplementary files for per-line tables.",
+      "openalex": "Use only with a stored API key; never call keyless and never send mailto."
+    },
+    "T4_resources": {
+      "name_zh": "Population resources",
+      "sources": [
+        "ZEAMAP (and the CNGB mirror)",
+        "MaizeGo / HZAU resources",
+        "MaizeGDB",
+        "Panzea",
+        "MODAS",
+        "CyVerse Data Commons",
+        "MaizeNetome, MaizeMine, Gramene",
+        "GRIN-Global (germplasm identifiers)"
+      ],
+      "task": "Find all omics on CUBIC lines, its 24 founders and CUBIC-derived hybrids. For every candidate panel, assess germplasm overlap and relatedness with CUBIC, and the genotype platform and assembly version (can it be aligned to our 90,256 AGPv3 grid markers?)."
+    }
+  },
+  "query_templates": {
+    "en": [
+      "(maize OR \"Zea mays\" OR corn) AND (metabolome OR metabolomic OR \"metabolite profiling\" OR mGWAS OR mQTL OR \"metabolic traits\") AND (panel OR population OR inbred OR \"association mapping\" OR RIL OR \"doubled haploid\" OR hybrid OR diversity)",
+      "(maize OR \"Zea mays\") AND leaf AND (sugar OR sucrose OR glucose OR fructose OR \"soluble sugar\" OR carbohydrate OR starch OR malate) AND (GWAS OR QTL OR \"genomic prediction\" OR heritability)",
+      "(maize OR \"Zea mays\") AND (RNA-seq OR transcriptome OR eQTL OR TWAS OR \"gene expression\") AND (panel OR population OR inbreds OR hybrids OR diversity) AND (leaf OR seedling OR kernel)",
+      "(\"multi-omics\" OR \"omics-based prediction\" OR \"transcriptome-based prediction\" OR \"metabolomic prediction\" OR \"metabolite prediction\") AND (maize OR crop OR plant)",
+      "(CUBIC OR \"Complete-diallel plus Unordered Multiparent\" OR \"Zheng58\" OR \"Chang7-2\") AND (transcriptome OR metabolome OR resequencing)"
+    ],
+    "zh": [
+      "maize metabolome genome-wide association study",
+      "maize leaf transcriptome inbred line population",
+      "maize soluble sugar GWAS",
+      "maize metabolite QTL",
+      "maize multi-omics prediction",
+      "CUBIC maize population"
+    ],
+    "years": "2008-2026"
+  },
+  "seed_papers_file": "data/cubic/meta/step9/seed_papers_r9.csv",
+  "known_list": {
+    "file": "data/cubic/meta/step9/known_candidates_r2_r8.csv",
+    "keys_file": "data/cubic/meta/step9/known_keys_r2_r8.csv",
+    "rule": "If a candidate's DOI or accession is in the known list, mark known_status = known. Re-check it only if (a) a new data release, version or public per-line matrix appeared after the prior search date, or (b) the prior record is an unverified lead or was blocked. Otherwise do not spend effort re-verifying it."
+  },
+  "verification_standard": "verified = the data record or file listing was opened and line counts were taken from the files (sample tables or matrices). Counts stated in papers go into claimed fields only. Every candidate lists its evidence URLs in sources.csv with HTTP status.",
+  "candidate_schema": [
+    "candidate_id",
+    "track",
+    "name",
+    "species",
+    "panel",
+    "population_type",
+    "routes",
+    "n_lines_claimed",
+    "n_lines_verified",
+    "line_count_basis",
+    "tissue",
+    "stage",
+    "environment_year",
+    "layers_with_n",
+    "same_planting_pairing",
+    "metabolite_platform",
+    "n_named_metabolites",
+    "leaf_targets_present",
+    "kernel_targets_present",
+    "cubic85_overlap_n",
+    "genotype_type_assembly_markers",
+    "expression_type_reference",
+    "relatedness_to_CUBIC",
+    "accessions",
+    "dois",
+    "urls",
+    "data_size",
+    "license_access",
+    "known_status",
+    "verification_status",
+    "notes"
+  ],
+  "scoring": {
+    "components_0_to_3": {
+      "n_usable_lines": "0 <50; 1 50-99; 2 100-299; 3 >=300 lines with all layers the route needs",
+      "target_overlap": "leaf routes: 0 none; 1 one target or sucrose only; 2 two or three; 3 >=4 including glucose, fructose and malic acid. Kernel route: by the 9 kernel targets in the same bands",
+      "tissue_stage_match": "0 different tissue; 1 same organ, different stage/environment; 2 similar stage; 3 same tissue, stage and sampling protocol as CUBIC",
+      "platform_comparability": "0 unknown or unnamed features; 1 LC-MS named; 2 GC-MS/GC-TOF; 3 same lab and protocol as CUBIC",
+      "genotype_alignability": "0 none; 1 exists but not public or unknown coordinates; 2 public SNPs on another assembly (liftover needed); 3 CUBIC markers or lines",
+      "relatedness_to_CUBIC": "0 unrelated/unknown; 1 shares germplasm groups; 2 includes CUBIC founders or close relatives; 3 CUBIC lines",
+      "accessibility": "0 not public; 1 on request or raw files only; 2 public processed per-line data above the caps or partial; 3 public processed per-line matrix within the caps"
+    },
+    "total": "unweighted sum (0-21); reported per route",
+    "expected_value": {
+      "applies_to": [
+        "R1",
+        "R2"
+      ],
+      "formula": "expected dR2 per target and split = dR2_per_100_lines of the matching step8 scenario x (n_added_lines / 100) x tau, averaged over the 5 primary leaf targets with 0 for uncovered targets",
+      "scenario_matching": {
+        "G+M lines": "S2",
+        "G+T+M lines": "S3",
+        "T+M added to already genotyped CUBIC lines": "S1"
+      },
+      "tau": {
+        "CUBIC lines": 1.0,
+        "same lab/platform and related germplasm (for example HZAU AMP/ROAM GC-MS)": 0.5,
+        "other maize cohort with comparable platform": 0.25,
+        "different tissue, or prior evidence of no transfer (for example WiDiv joint training gave no gain)": 0.0
+      },
+      "source": "maize_project/reports/step8_20261023/learning_curve/scenario_projection.csv",
+      "status": "planning estimate only, not a result; tau values are pre-specified heuristics"
+    }
+  },
+  "downloads": {
+    "location": "data/cubic/external/step9/<candidate_id>",
+    "allowed": "metadata, sample tables, processed per-line matrices and supplementary tables only; no raw FASTQ or raw MS files",
+    "caps": "<=2 GB per dataset; <=4 GB per search track and <=4 GB for the verification phase; <=20 GB in total",
+    "log": "downloads_log.csv with url, path, bytes, sha256, date"
+  },
+  "network_rules": [
+    "If a domain is blocked, call request_network_access once. If denied, log the source as blocked. Never use mirrors, proxies or alternate endpoints to bypass a block, and never spoof the User-Agent.",
+    "Keep to <=3 requests per second per host and back off on HTTP 429.",
+    "No keyless OpenAlex calls.",
+    "No credentials are needed or allowed."
+  ],
+  "outputs": {
+    "root": "maize_project/reports/step9_20261024/data_search",
+    "per_track": [
+      "candidates.csv (candidate_schema)",
+      "search_log.csv (track, source, query, date, url, n_hits)",
+      "sources.csv (url, access_date, what_opened, result, http_status)",
+      "leads_unverified.csv",
+      "downloads_log.csv",
+      "Results description.md (Chinese, opening with deviations)"
+    ],
+    "merged": [
+      "dataset_inventory_r9.csv",
+      "feasibility_scores_r9.csv",
+      "leads_unverified_r9.csv",
+      "prisma_flow.png/.pdf",
+      "results_summary.md"
+    ]
+  },
+  "rules": [
+    "Write no files outside the step9 output root and the step9 download folder.",
+    "Modify no existing file.",
+    "Report honestly: negative findings and blocked sources are results."
+  ],
+  "inputs_sha256": {
+    "known_candidates_r2_r8.csv": {
+      "path": "data/cubic/meta/step9/known_candidates_r2_r8.csv",
+      "sha256": "c7cf9e0a0a3259eb7a87b1ef1a50419f8e44aed23c8693b695f0c61da172a10c"
+    },
+    "known_keys_r2_r8.csv": {
+      "path": "data/cubic/meta/step9/known_keys_r2_r8.csv",
+      "sha256": "46854ccf34d7a04be30c2d39d47be3a05157cbc9718be88bb297be91ee012b85"
+    },
+    "cubic85_compounds.txt": {
+      "path": "data/cubic/meta/step9/cubic85_compounds.txt",
+      "sha256": "3dd90dd04c9632045eb3f10114f5018be1bdac878a0ce786ad5f0fe4dad3dcab"
+    },
+    "seed_papers_r9.csv": {
+      "path": "data/cubic/meta/step9/seed_papers_r9.csv",
+      "sha256": "49106cf460ff773b996557937809ac106477e9431781a206a2c9c3883d1a7faa"
+    },
+    "scenario_projection_step8": {
+      "path": "maize_project/reports/step8_20261023/learning_curve/scenario_projection.csv",
+      "sha256": "023a291c80d3762e15e4a4ea4de3221a954f2c294e7cb68ff981653907fde878"
+    },
+    "prior_step8_sources": {
+      "path": "maize_project/reports/step8_20261023/data_search/sources.csv",
+      "sha256": "3a16eec2b801ed2a06cf1301db981adcce62239459cc743bfc72c1e0c49e4b82"
+    }
+  }
+}

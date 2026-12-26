@@ -1,0 +1,8 @@
+dataset,species,T_sample,M_sample,tissue_stage_match,same_samples,N_lines,n_metabolites,median_expression_h2,median_gain_GT_minus_G,gain_ci_lo,gain_ci_hi
+CUBIC leaf,maize,leaf,leaf (same samples),1,1,390,66,0.392532,0.0736869999999999,0.0412945587499999,0.094571
+WiDiv,maize,leaf,leaf (same plants),1,1,653,26,0.522627,0.0903435,0.0391539999999999,0.1231164999999999
+IPK,canola,shoot,shoot (same samples),1,1,477,154,0.27211,0.11882045,0.10363565,0.14606555
+Rice210,rice,"flag leaf, 2008","flag leaf, 2009 (same lines)",1,0,210,683,0.207465,0.083917,0.0700429999999999,0.1029569999999999
+RIPR,canola,leaf,leaf (other plants and batches),1,0,288,14,0.980371,-0.017374,-0.033781,-0.0006575
+AMP,maize,kernel 5 DAP,mature kernel,0,0,293,215,0.342218,-0.0180139999999999,-0.020465,-0.0123739999999999
+Sweet corn,maize,kernel 15 DAP,kernel 20 DAP (other plants),0,0,253,473,0.54494,0.0064649999999999,0.0,0.0122889999999999

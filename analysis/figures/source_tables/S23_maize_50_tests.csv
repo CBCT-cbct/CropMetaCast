@@ -1,0 +1,51 @@
+test_index,family,tissue,target,scheme,arm_A,arm_B,n,r_A,r_B,dr,dr_lo,dr_hi,verdict_r,dR2,dR2_lo,dR2_hi,verdict
+0,F12a,leaf,D-glucose,random,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.62159,0.68511,-0.06351,-0.10179,-0.03375,worse,-0.08797,-0.13735,-0.04799,worse
+1,F12a,leaf,D-glucose,genetic,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.56443,0.62718,-0.06275,-0.12826,0.00332,no clear change,-0.07731,-0.1498,0.00746,no clear change
+2,F12a,leaf,Fructose,random,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.5819,0.63781,-0.0559,-0.10126,-0.01893,worse,-0.08607,-0.14653,-0.03569,worse
+3,F12a,leaf,Fructose,genetic,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.53822,0.62455,-0.08633,-0.15079,-0.03654,worse,-0.12276,-0.20449,-0.05965,worse
+4,F12a,leaf,D-malic acid,random,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.66109,0.71046,-0.04937,-0.07581,-0.02417,worse,-0.08834,-0.14072,-0.04704,worse
+5,F12a,leaf,D-malic acid,genetic,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.55581,0.59907,-0.04326,-0.1401,0.01609,no clear change,-0.0693,-0.20034,0.01166,no clear change
+6,F12a,leaf,log2(Glc/Suc),random,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.67229,0.72188,-0.04959,-0.08274,-0.02357,worse,-0.07182,-0.11615,-0.03423,worse
+7,F12a,leaf,log2(Glc/Suc),genetic,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.60167,0.64428,-0.04261,-0.09535,-0.00434,worse,-0.07606,-0.13993,-0.01099,worse
+8,F12a,leaf,log2(Fru/Suc),random,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.63346,0.6669,-0.03345,-0.06378,-0.00675,worse,-0.0579,-0.10068,-0.01897,worse
+9,F12a,leaf,log2(Fru/Suc),genetic,Stack12_GT,Reduced_T_Gext_oldgrid,390,0.55167,0.64707,-0.09541,-0.16766,-0.03958,worse,-0.1208,-0.20283,-0.04973,worse
+10,F12b,leaf,D-glucose,random,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.49566,0.56999,-0.07433,-0.13408,-0.02538,worse,-0.09353,-0.16127,-0.03529,worse
+11,F12b,leaf,D-glucose,genetic,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.36278,0.46808,-0.1053,-0.23613,0.01297,no clear change,-0.1271,-0.2419,-0.01898,worse
+12,F12b,leaf,Fructose,random,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.556,0.59982,-0.04382,-0.08206,-0.01104,worse,-0.08186,-0.13357,-0.03743,worse
+13,F12b,leaf,Fructose,genetic,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.43318,0.55881,-0.12562,-0.19355,-0.06206,worse,-0.17158,-0.25576,-0.09894,worse
+14,F12b,leaf,D-malic acid,random,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.64934,0.66876,-0.01942,-0.03801,0.00056,no clear change,-0.03446,-0.06096,-0.00651,worse
+15,F12b,leaf,D-malic acid,genetic,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.55573,0.59773,-0.042,-0.10615,0.01484,no clear change,-0.06441,-0.17987,0.0145,no clear change
+16,F12b,leaf,log2(Glc/Suc),random,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.57854,0.61146,-0.03291,-0.06526,-0.00829,worse,-0.05679,-0.09703,-0.02229,worse
+17,F12b,leaf,log2(Glc/Suc),genetic,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.49111,0.502,-0.01089,-0.08743,0.04955,no clear change,-0.05201,-0.15682,0.04545,no clear change
+18,F12b,leaf,log2(Fru/Suc),random,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.57813,0.62655,-0.04843,-0.08385,-0.02178,worse,-0.08168,-0.1245,-0.04513,worse
+19,F12b,leaf,log2(Fru/Suc),genetic,Stack12_G_leaf,Reduced_Gext_only_oldgrid,390,0.48562,0.59257,-0.10694,-0.19417,-0.03554,worse,-0.13311,-0.25008,-0.04217,worse
+20,F12c,kernel,Sucrose,random,Stack12_G_kernel,G_stack_oldgrid,1327,0.39227,0.42517,-0.0329,-0.04855,-0.01543,worse,-0.03413,-0.04843,-0.01897,worse
+21,F12c,kernel,Sucrose,genetic,Stack12_G_kernel,G_stack_oldgrid,1327,0.26614,0.24534,0.0208,-0.02742,0.06381,no clear change,0.00615,-0.02548,0.03588,no clear change
+22,F12c,kernel,Raffinose,random,Stack12_G_kernel,G_stack_oldgrid,1327,0.61723,0.62137,-0.00414,-0.01483,0.00702,no clear change,-0.00541,-0.01936,0.0084,no clear change
+23,F12c,kernel,Raffinose,genetic,Stack12_G_kernel,G_stack_oldgrid,1327,0.44788,0.46505,-0.01716,-0.05325,0.02034,no clear change,-0.02238,-0.05573,0.01175,no clear change
+24,F12c,kernel,Oleic acid,random,Stack12_G_kernel,G_stack_oldgrid,1327,0.17505,0.20581,-0.03075,-0.0658,0.01258,no clear change,-0.0283,-0.05189,-0.00155,worse
+25,F12c,kernel,Oleic acid,genetic,Stack12_G_kernel,G_stack_oldgrid,1327,0.05965,0.0782,-0.01855,-0.0843,0.0482,no clear change,-0.02679,-0.05174,-0.00292,worse
+26,F12c,kernel,Linoleic acid,random,Stack12_G_kernel,G_stack_oldgrid,1312,0.27315,0.28342,-0.01027,-0.03583,0.01529,no clear change,-0.01696,-0.03893,0.00426,no clear change
+27,F12c,kernel,Linoleic acid,genetic,Stack12_G_kernel,G_stack_oldgrid,1312,0.18269,0.2403,-0.05762,-0.09372,-0.0181,worse,-0.05479,-0.09369,-0.02384,worse
+28,F12c,kernel,Palmitic acid,random,Stack12_G_kernel,G_stack_oldgrid,1327,0.05261,0.06794,-0.01533,-0.0654,0.03357,no clear change,-0.03167,-0.05575,-0.01066,worse
+29,F12c,kernel,Palmitic acid,genetic,Stack12_G_kernel,G_stack_oldgrid,1327,0.0146,0.06414,-0.04954,-0.10586,-7e-05,worse,-0.0441,-0.06731,-0.02384,worse
+30,F12c,kernel,log2(Oleic/Linoleic),random,Stack12_G_kernel,G_stack_FE_oldgrid,1312,0.31194,0.34442,-0.03248,-0.05764,-0.00492,worse,-0.0349,-0.06408,-0.00875,worse
+31,F12c,kernel,log2(Oleic/Linoleic),genetic,Stack12_G_kernel,G_stack_FE_oldgrid,1312,0.20726,0.23865,-0.03139,-0.08004,0.02038,no clear change,-0.05131,-0.08691,-0.01294,worse
+32,F12c,kernel,Lysine,random,Stack12_G_kernel,G_stack_oldgrid,1327,0.48507,0.50569,-0.02062,-0.0402,0.00032,no clear change,-0.02713,-0.05185,-0.0032,worse
+33,F12c,kernel,Lysine,genetic,Stack12_G_kernel,G_stack_oldgrid,1327,0.32896,0.34855,-0.01959,-0.06632,0.0245,no clear change,-0.02196,-0.05542,0.01173,no clear change
+34,F12c,kernel,Methionine,random,Stack12_G_kernel,G_stack_oldgrid,1319,0.53355,0.52788,0.00567,-0.01257,0.02631,no clear change,0.00409,-0.01733,0.02574,no clear change
+35,F12c,kernel,Methionine,genetic,Stack12_G_kernel,G_stack_oldgrid,1319,0.12324,0.04173,0.08151,0.00869,0.15597,no clear change,-0.06099,-0.11641,-0.00843,worse
+36,F12c,kernel,AA_index,random,Stack12_G_kernel,G_stack_oldgrid,1312,0.45616,0.48094,-0.02478,-0.04631,-0.00369,worse,-0.02932,-0.05064,-0.00766,worse
+37,F12c,kernel,AA_index,genetic,Stack12_G_kernel,G_stack_oldgrid,1312,0.15307,0.21965,-0.06658,-0.132,0.00348,no clear change,-0.05095,-0.09102,-0.01221,worse
+38,F12d,kernel,log2(Oleic/Linoleic),random,Stack12_G_kernel+AMPset,Stack12_G_kernel,1312,0.35588,0.34767,0.00821,-0.00526,0.02233,no clear change,0.00541,-0.00601,0.0165,no clear change
+39,F12d,kernel,log2(Oleic/Linoleic),genetic,Stack12_G_kernel+AMPset,Stack12_G_kernel,1312,0.25516,0.24913,0.00602,-0.01027,0.02218,no clear change,0.01045,-0.00259,0.02366,no clear change
+40,F12d,kernel,Linoleic acid,random,Stack12_G_kernel+AMPset,Stack12_G_kernel,1312,0.28962,0.29338,-0.00377,-0.01406,0.00692,no clear change,-0.00634,-0.01507,0.0022,no clear change
+41,F12d,kernel,Linoleic acid,genetic,Stack12_G_kernel+AMPset,Stack12_G_kernel,1312,0.19745,0.20205,-0.0046,-0.0277,0.01655,no clear change,-0.00538,-0.01932,0.00681,no clear change
+42,F12d,kernel,log2(Oleic/Linoleic),random,Stack12_G_kernel(with G11) L2,G_stack_FE_oldgrid L1,1312,0.34767,0.34442,0.00325,-0.03155,0.04096,no clear change,-0.00143,-0.02805,0.02599,no clear change
+43,F12d,kernel,log2(Oleic/Linoleic),genetic,Stack12_G_kernel(with G11) L2,G_stack_FE_oldgrid L1,1312,0.24913,0.23865,0.01048,-0.03421,0.05776,no clear change,-0.02666,-0.06276,0.00599,no clear change
+44,F12d,kernel,Oleic acid,random,Stack12_G_kernel L2,Stack12_G_kernel L1,1327,0.18526,0.17505,0.01021,-0.03642,0.05386,no clear change,-0.01085,-0.0412,0.01761,no clear change
+45,F12d,kernel,Oleic acid,genetic,Stack12_G_kernel L2,Stack12_G_kernel L1,1327,0.08434,0.05965,0.02469,-0.04492,0.09787,no clear change,-0.0049,-0.04313,0.03291,no clear change
+46,F12d,kernel,Linoleic acid,random,Stack12_G_kernel L2,Stack12_G_kernel L1,1312,0.29338,0.27315,0.02023,-0.02497,0.06716,no clear change,0.01094,-0.02268,0.04682,no clear change
+47,F12d,kernel,Linoleic acid,genetic,Stack12_G_kernel L2,Stack12_G_kernel L1,1312,0.20205,0.18269,0.01936,-0.04507,0.07848,no clear change,0.02237,-0.0211,0.06544,no clear change
+48,F12d,kernel,log2(Oleic/Linoleic),random,Stack12_G_kernel L2,Stack12_G_kernel L1,1312,0.34767,0.31194,0.03572,-0.00803,0.0767,no clear change,0.03347,-0.0069,0.07701,no clear change
+49,F12d,kernel,log2(Oleic/Linoleic),genetic,Stack12_G_kernel L2,Stack12_G_kernel L1,1312,0.24913,0.20726,0.04187,-0.01461,0.10142,no clear change,0.02465,-0.02735,0.07424,no clear change

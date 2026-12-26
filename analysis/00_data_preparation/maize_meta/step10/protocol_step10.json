@@ -1,0 +1,592 @@
+{
+  "title": "step10: search gaps + TM parsing, label de-batching (L2), structural-variant features, AMP kernel replication, eQTL-based GReX priors, BB/TM external validation, resequencing plan",
+  "fixed_at": "2026-10-24T18:29:54",
+  "plan_artifact": "4426f6bb-eba5-410f-bbca-d912681eb1a1 version 4ab2e595-266a-48f3-ad82-380d5808115a (approved by the user)",
+  "user_decisions": {
+    "2026-10-24_scope": "all step-10 items approved ('do everything')",
+    "2026-10-24_costs": "no unit prices supplied; task 7 uses placeholder price ranges until the user gives quotes",
+    "inherited": "step8 decisions remain (no password or private key in any file; keep large files off C:)"
+  },
+  "seed": 20261024,
+  "threads": 8,
+  "memory_limit_gb": 8,
+  "temp_dir": "data/cubic/external/step10/tmp (set TMP/TEMP/JOBLIB_TEMP_FOLDER there; never write large files to C:)",
+  "environment": {
+    "maize-ml": "frozen analysis env (numpy 2.1.2, scipy 1.17.1, scikit-learn 1.9.0 as in rounds 6-8); record versions used; xlrd/openpyxl only for reading xls/xlsx; if a needed package is missing, stop and report instead of installing"
+  },
+  "shared_code": {
+    "cubic_core.py": {
+      "path": "data/cubic/meta/cubic_core.py",
+      "sha256": "f74225e1ee3435f53ebd847df5d500a43afa2c4a9feb078cb4ccaa209c3ef7dc"
+    },
+    "leaf_tuning_common.py": {
+      "path": "data/cubic/meta/step4/leaf_tuning_common.py",
+      "sha256": "eb892abd1b97b3e92f88d4a0ea22b5c9a4069e32f41dd03e0e2ebc623c8a9e85"
+    },
+    "step5_common.py": {
+      "path": "data/cubic/meta/step5/step5_common.py",
+      "sha256": "b45a88c68d84926aee55981537136b00c2a1ab3a8b9af7596a57b6f70f12e300"
+    },
+    "step6_common.py": {
+      "path": "data/cubic/meta/step6/step6_common.py",
+      "sha256": "648a9c2f09d5cc486bdd9ced0b1e86ed80c1d35d2c35a285864ee3c43ab047d4"
+    },
+    "step7_common.py": {
+      "path": "data/cubic/meta/step7/step7_common.py",
+      "sha256": "cbe8dc832c4a45114c041ef150c7f80a6de3982b1c785a252643a906a9d8a0be"
+    },
+    "protocol_step4.json": {
+      "path": "data/cubic/meta/step4/protocol_step4.json",
+      "sha256": "d29b43f707b8d1dbbca9342c9c197f27176cfb9570cd8d0f07ce0583b6e6e775"
+    },
+    "protocol_step5.json": {
+      "path": "data/cubic/meta/step5/protocol_step5.json",
+      "sha256": "8d32d3f61bc0d3c2c65ad5f90f9b090a53f77a4d41e072dae7e4e937af372245"
+    },
+    "protocol_step6.json": {
+      "path": "data/cubic/meta/step6/protocol_step6.json",
+      "sha256": "07306bce674f709830e417b5f1c359722608464f1bfa57e7e2fce3a11dd12359"
+    },
+    "protocol_step7.json": {
+      "path": "data/cubic/meta/step7/protocol_step7.json",
+      "sha256": "38a1e0bba124589bcf8ac95921c27630fc92f4ec62d62b9a28b57f2f9eeda72c"
+    },
+    "protocol_step7_addendum_A1.json": {
+      "path": "data/cubic/meta/step7/protocol_step7_addendum_A1.json",
+      "sha256": "a7c47f87a7d02e25688ebc64f121deba930efc6f2a29ef31cb25fd0ff3c6cbbc"
+    },
+    "protocol_step8.json": {
+      "path": "data/cubic/meta/step8/protocol_step8.json",
+      "sha256": "152e40ae7a6925d1cce771727e9dc6cd329d620d63b06ba822fef5286830a0af"
+    }
+  },
+  "inputs": {
+    "genotypes_npz": {
+      "path": "data/cubic/geno/cubic_grid20kb.npz",
+      "sha256": "234e2a486f0b99f4a6d082433bd42fc98f972d980b8410d8d705834e9523e1c1",
+      "bytes": 31280816
+    },
+    "mwtab_AN006242": {
+      "path": "data/cubic/external/sucrose/ST003797_AN006242_mwtab.txt",
+      "sha256": "fcb2afd147176d4a2fe058bf8fe9e5080ac3748b17216207dfa27f6254486fbc",
+      "bytes": 2152833
+    },
+    "leaf_metabolome85_log2.csv": {
+      "path": "data/cubic/meta/step3/cubic_leaf_metabolome85_log2.csv",
+      "sha256": "1e7461530839eacee241d6c969d136f855ebc785115968c42c6554b5c62b9bfa",
+      "bytes": 1787812
+    },
+    "extended_lines_989.csv": {
+      "path": "data/cubic/meta/step4/extended_lines_989.csv",
+      "sha256": "714ff112aea21febc4006f0080307bec4899154c36ba49c8d1e1e73862da6b06",
+      "bytes": 168800
+    },
+    "grm_1379.npy": {
+      "path": "data/cubic/meta/step4/grm_1379.npy",
+      "sha256": "162024e5b13e5d30df2f9d1143fce7ddb57df56224fa4246abf413632fe02021",
+      "bytes": 7606692
+    },
+    "grm_1379_ids.txt": {
+      "path": "data/cubic/meta/step4/grm_1379_ids.txt",
+      "sha256": "cae9dac4405ee7535afad93f0e9d1f1b8a2bf8846b13e45d1d71e29109446a14",
+      "bytes": 11432
+    },
+    "relatedness_threshold.json": {
+      "path": "data/cubic/meta/step4/relatedness_threshold.json",
+      "sha256": "d5a50c62f3e41a47827087429790a5b352555d973b2071b3bfdbe43bb89c1c76",
+      "bytes": 212
+    },
+    "shared_T_training.npz": {
+      "path": "maize_project/reports/step4_20261009/final_models/shared_T_training.npz",
+      "sha256": "05b04e7db3b5dfd207491aac376bd5b33b5338d527a646cc15940a85d0363595",
+      "bytes": 33762456
+    },
+    "deployed_parameters_all.csv": {
+      "path": "maize_project/reports/step6_20261018/model_card/deployed_parameters_all.csv",
+      "sha256": "a7ffd12f0f11d700f13207aaab36b5605c27c8aa8ea5922e234e15832cd4ac71",
+      "bytes": 31921
+    },
+    "model_inventory.csv": {
+      "path": "maize_project/reports/step6_20261018/model_card/model_inventory.csv",
+      "sha256": "5e59d340d2824163ff1199805398a336e74bd66d5ec1898a433e3bf2976b1c2f",
+      "bytes": 262856
+    },
+    "leaf_injection_metadata.csv": {
+      "path": "maize_project/reports/step5_20261010/sucrose/cubic_leaf_injection_metadata.csv",
+      "sha256": "459a59c2a425f7e0e15f304b4a69a0985217310a2abe0855347e218f49c356e7",
+      "bytes": 237708
+    },
+    "kernel_setup_dir_hashes": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/setup_hashes.json",
+      "sha256": "3ac8c36424ee075dc5492a4b7fe5bc54b8d0f91465a5b283945a27f3f48dd650",
+      "bytes": 1436
+    },
+    "kernel_log2.csv": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/kernel_log2.csv",
+      "sha256": "8275624b8d6587129516087508093332d62f02bac2e31fc5465770cfe29a582b",
+      "bytes": 1770510
+    },
+    "kernel_data.npz": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/kernel_data.npz",
+      "sha256": "6fbf2d826fb291b9e4e092962126fb4bad6bd97c35544424c8b6e779993dc863",
+      "bytes": 603028
+    },
+    "grm_kernel.npy": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/grm_kernel.npy",
+      "sha256": "d27cd009c689d835d74ee93a119ecd9078b7e0d9fc8e29ca3c2a12de60e86d73",
+      "bytes": 7043844
+    },
+    "partitions_kernel_random.json": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/partitions_kernel_random.json",
+      "sha256": "7a1c4adf044f42fba3fac3720ed1be34000033e21a5483615220ed9246d10851",
+      "bytes": 405306
+    },
+    "partitions_kernel_genetic.json": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/partitions_kernel_genetic.json",
+      "sha256": "b230217f4863fb69570a1c64ab957279d7a37deee522427b267699f34dfbc6a7",
+      "bytes": 405311
+    },
+    "bootstrap_weights_kernel.npy": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/bootstrap_weights_kernel.npy",
+      "sha256": "b3bae1c3367670d48db919e30ff5e92a4eded4789e86f8159994d1dca65009d5",
+      "bytes": 13270128
+    },
+    "seed_acquisition_times_QC_only.csv": {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/seed_acquisition_times_QC_only.csv",
+      "sha256": "9faaed88e2e301498f238aa3d2995a1679bc8f6389613607cfe981fb8238ea61",
+      "bytes": 173721
+    },
+    "r8_curve_fits.csv": {
+      "path": "maize_project/reports/step8_20261023/learning_curve/curve_fits.csv",
+      "sha256": "84cc438bcc524557364c78b99cd700451f0829e3b515a9e09597b2d49d53b9ec",
+      "bytes": 94990
+    },
+    "r8_scenario_projection.csv": {
+      "path": "maize_project/reports/step8_20261023/learning_curve/scenario_projection.csv",
+      "sha256": "023a291c80d3762e15e4a4ea4de3221a954f2c294e7cb68ff981653907fde878",
+      "bytes": 525991
+    },
+    "r8_scenario_costs_template.csv": {
+      "path": "maize_project/reports/step8_20261023/learning_curve/scenario_costs_template.csv",
+      "sha256": "2fc9205650fc4232123ba7a0ea8938f7fdd2fef4e2d4f907b6eb0bfe36b9ab81",
+      "bytes": 185
+    },
+    "r8_gate_A0.csv": {
+      "path": "maize_project/reports/step8_20261023/learning_curve/gate_A0.csv",
+      "sha256": "4a7cd82aa6ba931d94f68e200bf97ac357b62c6150cdfd8ea05dd6cb738e0003",
+      "bytes": 7959
+    },
+    "protocol_step9_search.json": {
+      "path": "data/cubic/meta/step9/protocol_step9_search.json",
+      "sha256": "6b7a12af2035ff08646c1eba79139cbb366d8b2804550746540cd09dc7c48ce1",
+      "bytes": 14630
+    },
+    "r9_screening_completion.csv": {
+      "path": "maize_project/reports/step9_20261024/data_search/merged/screening_completion.csv",
+      "sha256": "2316ba442c3fc909138baecb7215d0d90c9734a26b0645d837b074fcb91ab245",
+      "bytes": 892833
+    },
+    "r9_repository_query_audit.csv": {
+      "path": "maize_project/reports/step9_20261024/data_search/merged/repository_query_audit.csv",
+      "sha256": "159ec551e2f792378622473cf3ad114e845b2243c4fa38aac9f43200084ef4d2",
+      "bytes": 6906
+    },
+    "r9_dataset_inventory.csv": {
+      "path": "maize_project/reports/step9_20261024/data_search/merged/dataset_inventory_r9.csv",
+      "sha256": "938c1e81a67f91f07f504ae4f735d5d3def187565b303b75809e751479e76e75",
+      "bytes": 610640
+    },
+    "r9_feasibility_scores.csv": {
+      "path": "maize_project/reports/step9_20261024/data_search/merged/feasibility_scores_r9.csv",
+      "sha256": "e3c7ca6f1e987d6f0171aacf4c28eb08b30c4132c436f2ddc6d9d6e3115f2119",
+      "bytes": 934395
+    },
+    "r9_leads_unverified.csv": {
+      "path": "maize_project/reports/step9_20261024/data_search/merged/leads_unverified_r9.csv",
+      "sha256": "3e5c12ca323c6e3789979b136d1fb04895e2f1ae26085739058d9c4e7a3069d6",
+      "bytes": 260536
+    },
+    "cubic85_compounds.txt": {
+      "path": "data/cubic/meta/step9/cubic85_compounds.txt",
+      "sha256": "3dd90dd04c9632045eb3f10114f5018be1bdac878a0ce786ad5f0fe4dad3dcab",
+      "bytes": 1090
+    },
+    "TM_tables_S1_S12.xlsx": {
+      "path": "data/cubic/external/step9/TM/tpj14317-sup-0002-tables1-s12.xlsx",
+      "sha256": "ddeffec3b51dcf9757abe04f0dc5f5b639e99a2411d8d3097cab4e24d0775a6a",
+      "bytes": 1634339
+    },
+    "P-009_12population_genotype_data.zip": {
+      "path": "data/cubic/external/step9/P-009/12population_genotype_data.zip",
+      "sha256": "a38b5ad5ee4493b98312f436dbbe597af0ad2571ef050732f0557baefd69f182",
+      "bytes": 18956860
+    },
+    "P-025_Li2019_text.txt": {
+      "path": "data/cubic/external/step9/P-025/Li2019_text.txt",
+      "sha256": "dbe0740472cb37517a82edb2bde7fff6be1ec6a4764665e926161e43305d4742",
+      "bytes": 74601
+    },
+    "P-005_sv.imputation.hmp.zip": {
+      "path": "data/cubic/external/step9/P-005/sv.imputation.hmp.zip",
+      "sha256": "72f45b705d4babef8d07cecf584fcca76ecd289c14bad50315449d51fa0b26f3",
+      "bytes": 65252564
+    },
+    "P-004_expression.xlsx": {
+      "path": "data/cubic/external/step9/P-004/expression.xlsx",
+      "sha256": "24ef2933de358b4d8cb8e37028edbeb26b6bfcaa71a23ea22530eec9fa2fbd69",
+      "bytes": 156280623
+    },
+    "P-004_eQTL_merge.txt.gz": {
+      "path": "data/cubic/external/step9/P-004/eQTL_merge.txt.gz",
+      "sha256": "cb6c97646d968614f2b4d5fa41795bedbd1f2a21864a80e6e2c7ce3673a99a14",
+      "bytes": 4485619
+    },
+    "B73v3_to_B73v5.tsv": {
+      "path": "data/cubic/external/pretrain/annotation/B73v3_to_B73v5.tsv",
+      "sha256": "2fda51a441e5cf6bf97b124ec37121bf397d48f566847330023640b0d5a9ca08",
+      "bytes": 1144588
+    },
+    "L-002_GSE110315_5DAP_fpkm.txt.gz": {
+      "path": "data/cubic/external/step9/L-002/GSE110315_5DAP_genes_fpkm-from-norm-counts.txt.gz",
+      "sha256": "b514346938ef00ccdbb3dd234ab73d6a0223ed9634fcb09476decad9389cd65f",
+      "bytes": 73230337
+    },
+    "P-012_AMP_agri_AA_Oil.xls": {
+      "path": "data/cubic/external/step9/P-012/ZEAMAP_phenotype_AMP_agri_AA_Oil.xls",
+      "sha256": "409b3057aad4fb6f3d1420a8f8c553680974a84c88913db8c941f49deb03c39e",
+      "bytes": 803840
+    },
+    "P-012_AMP_183_known_Metabolites.xls": {
+      "path": "data/cubic/external/step9/P-012/ZEAMAP_phenotype_AMP_183_known_Metabolites.xls",
+      "sha256": "2946c37bdd710e3c930bc124054927d775369110907a605820e89eaf52a6396d",
+      "bytes": 731648
+    },
+    "P-020_metabolic_traits-E1.zip": {
+      "path": "data/cubic/external/step9/P-020/metabolic_traits-E1.zip",
+      "sha256": "b6d49bb0c689160a4ba97f285fa69d6a116367148e363d47242acfb6ea628cbd",
+      "bytes": 389552
+    },
+    "P-020_metabolic_traits-E2.zip": {
+      "path": "data/cubic/external/step9/P-020/metabolic_traits-E2.zip",
+      "sha256": "24adfd175829e1a129cef3974ff981e8ec90c13ff57280482162807dea64864a",
+      "bytes": 538631
+    },
+    "P-020_metabolic_traits-E3.zip": {
+      "path": "data/cubic/external/step9/P-020/metabolic_traits-E3.zip",
+      "sha256": "f3546c5b1e83fe3793fe45040c6aec40d008bd3813c098e8ac87b35d36c10377",
+      "bytes": 521075
+    },
+    "P-020_amino_content_final.txt": {
+      "path": "data/cubic/external/step9/P-020/amino_content_final.txt",
+      "sha256": "20e407f8a023a77ff56cb8efa5e7ea39916a1a479c9e229aaa53edaedc7d4c75",
+      "bytes": 105357
+    },
+    "P-020_blup_traits_final.csv": {
+      "path": "data/cubic/external/step9/P-020/blup_traits_final.csv",
+      "sha256": "992078e0702ddace583684ec9c4826ffec0f2f8275bb4e86dc5deef876d6427f",
+      "bytes": 100798
+    },
+    "amp507_on_AMPshared_grid.npz": {
+      "path": "data/cubic/external/external/aligned/amp507_on_AMPshared_grid.npz",
+      "sha256": "479eabfe98ce83d8cf3f1c10fe32f70da37e8a56e375308a7709d9785a70c54d",
+      "bytes": 5251832
+    },
+    "amp507_on_cubic_grid.npz": {
+      "path": "data/cubic/external/external/aligned/amp507_on_cubic_grid.npz",
+      "sha256": "fbeb971ceada23e0a4315afa09ab50d1f1a9d2460d3822e64674d2cb23520d74",
+      "bytes": 5194496
+    },
+    "K_amp_shared.npy": {
+      "path": "data/cubic/external/external/aligned/K_amp_shared.npy",
+      "sha256": "a4466d152ed73326e37c52e6d06fe20a6ecff88b0e089eb7b139c8f829a05612",
+      "bytes": 2056520
+    },
+    "cubic_grid_AMPshared.npz": {
+      "path": "data/cubic/external/external/aligned/cubic_grid_AMPshared.npz",
+      "sha256": "90194401441c871347af5c792ab751b6af5b411cf2e8bd996870ceb1dce75453",
+      "bytes": 13564419
+    },
+    "cubic_grid_AMPshared_alleles_v4.tsv": {
+      "path": "data/cubic/external/external/aligned/cubic_grid_AMPshared_alleles_v4.tsv",
+      "sha256": "1c95dfa1a18fa3ea3e18931bcc858fc6a3956f67c2b8a6974c5065e01f54b709",
+      "bytes": 1160598
+    },
+    "cubic_grid_alleles.tsv": {
+      "path": "data/cubic/external/external/aligned/cubic_grid_alleles.tsv",
+      "sha256": "935292e6b7e21da3b022200eefdb0b096e84f78636f5aab5f2a662b812eee313",
+      "bytes": 2984606
+    },
+    "cubic_grid_alleles_v4.tsv": {
+      "path": "data/cubic/external/external/aligned/cubic_grid_alleles_v4.tsv",
+      "sha256": "621b41d6bfe6b2c6ba6d590f1bdb739feac514376983d483296f6fc033809ed6",
+      "bytes": 4383198
+    },
+    "refit_AMPshared.pkl": {
+      "path": "data/cubic/external/external/aligned/refit_AMPshared.pkl",
+      "sha256": "68f027811eb41c2f71557425ba1e23f0f5ac610f1f6baf3cdca3a236a6aa9dbd",
+      "bytes": 723332
+    },
+    "amp_predictions_frozen_and_shared.csv": {
+      "path": "data/cubic/external/external/aligned/amp_predictions_frozen_and_shared.csv",
+      "sha256": "e7c8a3601954449c9907ada90284e4dbce8c12dc3312ec27374ce8da72722d6c",
+      "bytes": 365748
+    },
+    "r5_external_report_numbers.json": {
+      "path": "data/cubic/external/external/aligned/report_numbers.json",
+      "sha256": "53f10ebab2e41a7498655d9cf33bb8e78beb05dc2f53528a3d9a7d4d7bc493f7",
+      "bytes": 8113
+    },
+    "P-014_map_all_marker_bin.zip": {
+      "path": "data/cubic/external/step9/P-014/map_all_marker_bin.zip",
+      "sha256": "0a896786f1d533b394f958ba00685b3002d41a97449873a6922481dbc4e02ba6",
+      "bytes": 2969584
+    },
+    "P-014_BB-RIL-Phenotypic_data.xlsx": {
+      "path": "data/cubic/external/step9/P-014/BB-RIL-Phenotypic_data.xlsx",
+      "sha256": "fcc9c9b3a8f874b191f062b9e48dc613189754cf05e8f64a166d56b3da9d1786",
+      "bytes": 431875
+    },
+    "P-014_metabolic_traits-BB.zip": {
+      "path": "data/cubic/external/step9/P-014/metabolic_traits-BB.zip",
+      "sha256": "ab9bd097d1e680fefd2bf03923807cc3869989ada43c5319d42e79ec37614640",
+      "bytes": 255794
+    },
+    "r8_kernel_final_models_manifest.json": {
+      "path": "maize_project/reports/step8_20261023/kernel/final_models/manifest.json",
+      "sha256": "c95f0b668d7677f6ac42b92cb361fffe4df14db65f42c859e522db2052b0c445",
+      "bytes": 13508
+    }
+  },
+  "inherited_rules": [
+    "CUBIC 390 analysis lines (a390) with the frozen random and genetic (Ward-25) 5x3 nested partitions",
+    "L1 labels = frozen order spline on outer-training rows; L1_all (fit once on all rows) only for heritability and GWAS",
+    "989 extended lines, grm_1379, frozen tau = 0.6773 for the genetic scheme",
+    "Ward-50 cluster-bootstrap weights B = 10,000 for the 390 lines",
+    "reference G+T model = step4 reduced stack Reduced_T_Gext (ridge_full_T + GE4_gblup_ext + GE5_rkhs_ext, NNLS with intercept)",
+    "T alpha grid cc.ALPHAS; GBLUP alpha grid r4.FINE_ALPHAS; RKHS bandwidths h in {0.25, 0.5, 1, 2, 4}",
+    "kernel: step8 B setup (kernel_log2.csv, kernel_data.npz, grm_kernel.npy, partitions_kernel_{random,genetic}.json, bootstrap_weights_kernel.npy); kernel L1 = frozen order spline on the seed sample number fitted on outer-training rows; kernel G stack = GBLUP (r4.FINE_ALPHAS) + RKHS (h in {0.25,0.5,1,2,4}) + NNLS",
+    "external alignment conventions of step 5 (reports/step5_20261010/external; files in data/cubic/external/external/aligned): dosage of allele a2 of cubic_grid_alleles.tsv, flip handling as recorded, AMP-shared grid of 38,491 markers"
+  ],
+  "label_rule": "all primary tests of tasks 3-6 use the frozen L1 labels (leaf) and the step8 kernel L1; L2 (task 2) never enters tasks 3-6; it can only become the default from step11 via the task-2 adoption rule",
+  "decision_rules": {
+    "contrast": "improvement = Holm p < 0.05 AND dR2 >= 0.01 AND CI lower > 0; worse = CI upper < 0; else no clear change (inherited from step6)",
+    "absolute_predictability": "predictable = Holm p < 0.05 (one-sided, R2 > 0) AND R2 >= 0.05 AND CI lower > 0; not predictable = CI upper < 0.02; otherwise weak / uncertain",
+    "bootstrap_p": "one-sided p = (1 + #{b: stat_b <= 0}) / (B + 1) with the stated cluster-bootstrap weights; Holm only within each named primary family",
+    "fdr": "BH q < 0.05 for secondary panels",
+    "language": "projections beyond the observed n are model-based estimates: report the range across curve forms and never present them as findings; GC-MS free fatty acids and free amino acids are lipid-related and protein-related primary metabolites, not a lipidome or proteome",
+    "external_transfer": "transfer = Holm p < 0.05 (one-sided permutation test of r > 0, 10,000 permutations) AND r >= 0.10 AND bootstrap CI lower > 0 (B = 10,000 over lines); no transfer = CI upper < 0.10; otherwise inconclusive",
+    "planning_estimates": "every projected or expected dR2 (tasks 1 and 7) is a planning estimate: report the min-max range across curve forms and never present it as a finding"
+  },
+  "frozen_baseline_gate": "tasks 2, 3 and 5 first reproduce the frozen outer predictions of GE4_gblup_ext, GE5_rkhs_ext and Reduced_T_Gext for the 5 primary leaf targets under both schemes exactly as step8 gate A0 (same sources and tolerance, see r8_gate_A0.csv); tasks 2 and 3 also reproduce the step8 kernel G-stack outer predictions (kernel/preds/*__L1.csv) for the 9 kernel primary targets (max |diff| <= 1e-6); stop and report on failure",
+  "targets": {
+    "leaf_primary": [
+      "D-glucose",
+      "Fructose",
+      "D-malic acid",
+      "log2(Glc/Suc)",
+      "log2(Fru/Suc)"
+    ],
+    "leaf_secondary": [
+      "Trans-Aconitic acid",
+      "Sucrose",
+      "log2(Hex/Suc)"
+    ],
+    "kernel_primary": [
+      "Sucrose",
+      "Raffinose",
+      "Oleic acid",
+      "Linoleic acid",
+      "Palmitic acid",
+      "log2(Oleic/Linoleic)",
+      "Lysine",
+      "Methionine",
+      "AA_index"
+    ],
+    "AA_index": "18 proteinogenic free amino acids (Ala, Arg, Asn, Asp, Glu, Gly, His, Ile, Leu, Lys, Met, Phe, Pro, Ser, Thr, Trp, Tyr, Val), z-scores from outer-training rows (step8)"
+  },
+  "tasks": {
+    "T1_search_gaps_TM": {
+      "folder": "search_gaps",
+      "bridge_id": "20261024-02_stage10_search",
+      "rules": "inherit protocol_step9_search.json for inclusion criteria, routes R1-R6, verification standard, candidate schema, scoring (0-21) and the expected-value formula with the same tau values; downloads: metadata and supplementary tables only, <= 2 GB per dataset, <= 20 GB in total, to data/cubic\\external\\step10\\search",
+      "A_abstracts": "the 609 records of r9_screening_completion.csv with abstract_status 'Europe PMC blocked HTTP 503' (584 retain_unverified_abstract_blocked + 15 known_record_title_retained + 10 duplicate_existing_candidate_pending_details): fetch abstracts in this order: Europe PMC REST (at most 3 attempts with 30 s back-off, then stop using it), NCBI E-utilities efetch (PubMed XML by PMID; DOI -> PMID via esearch [doi]), CrossRef works API (abstract field), publisher landing-page meta tags (citation_abstract, dc.description, og:description) without circumventing access controls; read every retrieved abstract; decision per record = exclude_abstract (with reason) / candidate (go to verification) / lead (still unverifiable, with reason); records without any retrievable abstract stay leads with the reason",
+      "B_repositories": "Zenodo and Figshare: run the step9 query set (r9_repository_query_audit.csv rows for these two repositories) to exhaustion through their public APIs (page until the result set is empty or the API maximum is reached; record total hits, pages and records per query); screen titles and descriptions; verify candidates by opening the record file listing",
+      "C_ngdc": "GSA (CRA001241 and maize transcriptome/metabolome searches) and NGDC BioProject: at most 3 attempts with 30 s back-off; if still unreachable, write manual_export_notes.md with exact browser steps for the user (URLs, search terms, filters, export buttons, file names, save location data/cubic\\external\\step10\\manual_exports) and stop trying",
+      "D_merge": "new candidates verified to the step9 standard, scored with the step9 scoring, merged with dataset_inventory_r9.csv into dataset_inventory_stage10.csv and feasibility_scores_stage10.csv (step9 rows unchanged unless new evidence; every change logged)",
+      "E_TM": "parse TM tables S7 (seedling leaf), S8 (ear leaf 15 DAP), S9 (kernel 15 DAP) and S10 (mature kernel) of TM_tables_S1_S12.xlsx into a tidy long table (line_id, tissue, metabolite, value, sheet, row, column); map metabolite names to cubic85_compounds.txt by exact or documented synonym match only (record every mapping); map line ids (C1...) to the genotype columns of MO17_final.csv inside P-009 (also record the Mo17 and Teo parent columns, marker count, marker naming and coordinate system); report per tissue the number of lines with G + M and the coverage of glucose, fructose, malic acid and sucrose (leaf) and of the 9 kernel targets; planning dR2 with the step9 formula for the route step9 would assign (state the route and tau)",
+      "outputs": [
+        "abstract_screening.csv",
+        "repository_paging_log.csv",
+        "ngdc_status.json (+ manual_export_notes.md if blocked)",
+        "new_candidates_stage10.csv",
+        "dataset_inventory_stage10.csv",
+        "feasibility_scores_stage10.csv",
+        "tm_long.csv",
+        "tm_line_genotype_map.csv",
+        "tm_coverage.csv",
+        "tm_planning_dR2.csv",
+        "results_summary.md",
+        "summary.json"
+      ]
+    },
+    "T2_label_cleaning": {
+      "folder": "label_cleaning",
+      "bridge_id": "20261024-03_stage10_labels",
+      "run_day": "leaf: inj_date of leaf_injection_metadata.csv (49 days; 1 line without injection time -> its own level 'NA'); kernel: calendar date of acquisition_time in seed_acquisition_times_QC_only.csv (55 days)",
+      "step0_confounding": "label-free, before any model: (a) ANOVA R2 of each of the top-10 PCs of grm_1379 (leaf) / grm_kernel (kernel) on run day with permutation p (10,000 permutations of day labels); (b) mean GRM relationship within day versus between days (permutation p); (c) Cramer's V between run day and the Ward-25 genetic clusters (permutation p); (d) Spearman of sample number versus injection rank (leaf) / acquisition rank (kernel); all descriptive",
+      "L2_definition": "on the training rows R of each fold (exactly the rows on which L1 is fitted for that model, including allowed extras for extended models) fit by REML: y_R = X_R b + Z_R u + g_R + e with X = [1, cc.order_basis(sample_no)] (the L1 basis, knots from training rows), u ~ N(0, s2_day I) for run day, g ~ N(0, s2_g K_RR) with K = grm_1379 (leaf) or grm_kernel (kernel), e ~ N(0, s2_e I); L2 = y - X b_hat - Z u_hat (genetic BLUP NOT removed); evaluation rows use the same b_hat (basis at their sample number) and the training u_hat of their day (0 for days without training rows; report counts); L2_all = the same model fitted once on all rows (heritability only). Hint: diagonalise K_RR once per fold and use the Woodbury identity for the low-rank day term",
+      "gate_L2": "with s2_day = 0 and s2_g = 0 the procedure must reproduce L1 exactly (max |diff| <= 1e-8 on all rows for all targets); report REML convergence for every fit",
+      "variants_secondary": {
+        "L2_noG": "no genetic random effect",
+        "L2_seq": "leaf only: sequence folder (seq_folder, 42 levels) instead of day",
+        "L2_drift": "leaf only: L2 plus a cubic spline of injection hour within day and a linear term in log(is_area)"
+      },
+      "negative_control": "20 permutations of run-day labels among samples (day sizes preserved, seed 20261024 + k); full L2 pipeline for G_ext and GT_ext on the 5 primary leaf targets and for the kernel G stack on the 9 kernel primary targets; pass = |mean dR2| <= 0.005 for every target x scheme and no permuted run judged an improvement; if the projected runtime exceeds 150 min, 10 permutations (declared deviation)",
+      "models": "leaf: T (ridge_full_T), G390, G_ext (GE4_gblup_ext + GE5_rkhs_ext), GT390, GT_ext (Reduced_T_Gext recipe) refitted on L2 with identical code, grids, inner rules and partitions; kernel: step8 G stack",
+      "metrics": "primary: R2 of L2-trained models against L2 test labels minus R2 of L1 models against L1 test labels, paired by test line, Ward-50 cluster bootstrap B = 10,000 (kernel: step8 kernel weights); secondary: R2 of L2-trained models against L1 test labels (same target, model-only effect)",
+      "heritability": "REML SNP h2 for L1_all and L2_all (8 leaf, 9 kernel primary targets) with 95% CI; dh2 with delete-one-cluster jackknife SE over the Ward-50 clusters",
+      "primary_families": {
+        "F2a_leaf_G_ext": "5 primary leaf targets x 2 schemes = 10",
+        "F2b_leaf_GT_ext": "10",
+        "F2k_kernel_G": "9 kernel targets x 2 schemes = 18"
+      },
+      "adoption_rule": "L2 becomes the default leaf label from step11 only if (1) the negative control passes, (2) at least one F2a or F2b test is an improvement and none is worse, and (3) dh2 >= 0 for at least 4 of the 5 primary leaf targets; the kernel is decided separately with F2k and the same conditions (dh2 for at least 6 of 9); otherwise L1 stays and L2 is a reported sensitivity analysis"
+    },
+    "T3_structural_variants": {
+      "folder": "sv_features",
+      "bridge_id": "20261024-04_stage10_sv",
+      "data": "P-005 sv.imputation.hmp (HapMap; header rs#, alleles, chrom, posi, ...; genotypes AA/AG/GG for alleles A/G; expected 303,545 SVs x 1,404 lines); dosage = count of the second listed allele; any other code -> missing; derived int8 matrix saved to data/cubic\\external\\step10\\sv",
+      "gate_S0": "dimensions; all 1,404 ids are grid ids; counts in the 1,379 metabolome lines, the a390 and the kernel lines; het and missing rates; assembly decided by chromosome-length bounds (AGPv3 vs AGPv4) and by median max-r2 of 1,000 random SVs with grid markers within +-1 Mb using v3 positions versus v4 positions (cubic_grid_alleles_v4.tsv); record the decision",
+      "qc": "call rate >= 0.9 and MAF >= 0.05 in the 1,379 metabolome lines (same thresholds as the SNP grid); missing -> training mean; lines without SV data get the training mean (zero SV information), stay in all analyses, and are counted",
+      "models": "K_SV = VanRaden GRM of the QC SVs (same function as grm_1379); GBLUP_SV_ext and RKHS_SV_ext with the frozen grids and the extended scheme (tau rule); primary stack G_ext+SV = NNLS with intercept of {GE4_gblup_ext, GE5_rkhs_ext, GBLUP_SV_ext, RKHS_SV_ext} with the r6.stack_any6 rule on inner predictions; kernel: step8 kernel G stack plus GBLUP_SV and RKHS_SV on kernel partitions; secondary: GT_ext+SV, SV-only, concatenated kernel (n_SNP K_SNP + n_SV K_SV)/(n_SNP + n_SV)",
+      "redundancy": "per SV max r2 with grid markers within +-1 Mb (1,379 lines) with the fraction tagged at r2 >= 0.8 and >= 0.5; Mantel correlation of off-diagonal K_SV versus K_SNP; two-kernel REML variance partition (s2_SNP, s2_SV) for 8 leaf and 9 kernel targets (L1_all), descriptive",
+      "primary_families": {
+        "F3a_leaf_SV": "(G_ext+SV) - G_ext, 5 primary leaf x 2 schemes = 10",
+        "F3k_kernel_SV": "(G+SV) - G, 9 kernel x 2 schemes = 18"
+      }
+    },
+    "T4_AMP_kernel": {
+      "folder": "amp_kernel",
+      "bridge_id": "20261024-05_stage10_amp",
+      "data": "T = L-002 GSE110315 5-DAP kernel FPKM (318 samples); M = P-012 AMP agri/AA/Oil and 183 known metabolites, P-020 metabolic_traits E1/E2/E3, amino_content_final.txt, blup_traits_final.csv; G = amp507_on_AMPshared_grid.npz (38,491 markers) and K_amp_shared.npy",
+      "ids": "harmonise by upper case and removal of spaces, hyphens and underscores; log every non-identical match; ambiguous ids excluded",
+      "target_mapping": "map the 9 kernel primary targets by column names only BEFORE any model is fitted; source priority: P-012 AA/Oil (fatty acids, amino acids) > P-020 amino_content_final/blup_traits_final > LC-MS known metabolites (mean over available environments E1-E3 or the provided BLUP) for sucrose and raffinose; log2(Oleic/Linoleic) from oleic and linoleic of the same source; AA_index from the available amino acids among the 18 (step8 definition); write target_mapping.json with sha256 before fitting; targets with < 200 lines having T + G + M are dropped from the family (declared)",
+      "transform": "log2 when all values > 0 and raw skewness > 1, otherwise raw; T = log2(FPKM + 1) with genes kept if FPKM >= 1 in >= 10% of training rows, then the r4.prep_T steps fitted on training rows",
+      "models": "T = ridge (cc.ALPHAS, frozen inner selection rule); G = GBLUP (r4.FINE_ALPHAS) + RKHS (h in {0.25,0.5,1,2,4}) + NNLS stack; GT = NNLS stack of T and G (r6.stack_any6 rule); all three on the same lines per target (matched n)",
+      "partitions": "random 5x3 nested (seed 20261024); genetic = Ward-25 on the top-10 PCs of K_amp_shared restricted to the analysis lines, size-balanced group folds (cc.make_partitions), no relatedness filter (no extras); Ward-50 bootstrap B = 10,000; partitions and weights frozen and hashed before fitting",
+      "primary_families": {
+        "F4_AMP_GT_vs_G": "GT - G for the mapped targets x 2 schemes (<= 18)"
+      },
+      "secondary": "T - G at matched n; absolute predictability of T, G and GT; REML SNP h2 per target (K_amp_shared)",
+      "caveat": "T is 5-DAP kernel and M is mature kernel from different plantings and years: T can carry genetic signal only; not comparable with CUBIC same-sample leaf T"
+    },
+    "T5_eQTL_GReX": {
+      "folder": "grex",
+      "bridge_id": "20261024-06_stage10_grex",
+      "data": "P-004 eQTL_merge.txt.gz (Trait = B73 v3 gene id, chr, start, end, pvalue, peak marker; AGPv3 like the grid); B73v3_to_B73v5.tsv (one-to-many: keep v3 genes mapping to exactly one v5 gene and v5 genes with exactly one v3 source); a390 T through the r4 helpers (v5 transcript ids _T001 -> gene id); grid genotypes",
+      "GReX_A_prior": "genes with >= 1 eQTL interval and present in prepped T: markers = grid markers inside any of the gene's intervals extended by +-20 kb, at most 200 per gene (closest to the interval peaks); per-gene ridge (alpha by GCV) of prepped expression on those markers",
+      "GReX_B_clean": "every gene in prepped T: top-10 grid markers by |Pearson r| with expression computed on the training rows only (genome-wide); per-gene ridge as above",
+      "cross_fitting": "GReX models are trained on the a390 outer-training rows of each fold; GReX values of those training rows come from 5-fold cross-fitting within the outer-training set (no row's GReX uses its own T); extras and outer-test rows use the model trained on all outer-training rows",
+      "metabolite_models": "GReX_ridge = ridge on the standardised GReX matrix (cc.ALPHAS) trained on a390 outer-training rows plus allowed extras (extended scheme, tau rule); stack G_ext+GReX = NNLS with intercept of {GE4_gblup_ext, GE5_rkhs_ext, GReX_ridge_ext} (r6.stack_any6 rule)",
+      "quality": "per gene cross-fitted r between GReX and observed expression on training rows; distribution and fraction with r > 0.1 per fold and version",
+      "primary_families": {
+        "F5A_GReX_prior": "(G_ext + GReX_A) - G_ext, 5 primary leaf x 2 schemes = 10",
+        "F5B_GReX_clean": "(G_ext + GReX_B) - G_ext, 10"
+      },
+      "interpretation": "a GReX gain is claimed only for a target x scheme judged an improvement in both F5A and F5B; F5A alone is reported as 'prior-dependent' because the published eQTL were mapped on all expression lines including outer-test rows (feature-level information, no metabolite labels)",
+      "secondary": "extras CV on the 989 extras (5-fold random; genetic Ward-25 on the extras' PCs; Ward-50 bootstrap on extras; training = all a390 + other extras; GReX trained on all a390 T), BH"
+    },
+    "T6_external_validation": {
+      "folder": "external_validation",
+      "bridge_id": "20261024-07_stage10_external",
+      "prior": "step5: frozen CUBIC G parts did not transfer to the AMP diversity panel (e.g. malic acid r = 0.04, Holm p 0.77); BB and TM test transfer within bi-parental crosses",
+      "BB_decode": "BB_map_all_all.csv (197 RILs x 15,285 bins; codes 1 = 1,401,726, 2 = 1,496,009, 0 = 58,876, 3 = 54,534): decide the meaning of 0 and 3 from documentation (12-population README, Pan 2016, Wen 2015 supplements) and from patterns (per-RIL and per-bin frequencies; 3 at transitions between 1 and 2 suggests heterozygous or ambiguous; 0 suggests missing); decide which parent is 1 and which is 2 by comparison with B73 and By804 genotypes at overlapping markers; record evidence; undecodable codes -> missing",
+      "BB_projection": "determine the assembly of pos_g; place every AMP-shared grid marker (38,491) in a bin; RIL dosage = dosage of the parent carrying that bin (B73 or BY804 from amp507_on_AMPshared_grid.npz, a2 convention); heterozygous parental calls and unassigned markers -> missing -> CUBIC training mean; report the fraction of markers projected and the fraction polymorphic between parents (14,634 polymorphic markers expected)",
+      "models": "CUBIC G parts on the AMP-shared grid: reuse refit_AMPshared.pkl if it holds the needed models; else refit the frozen recipe (GE4 GBLUP + GE5 RKHS + NNLS) on all 1,379 lines with L1_all labels on cubic_grid_AMPshared.npz; gate: reproduce amp_predictions_frozen_and_shared.csv for one target (max |diff| <= 1e-6) before predicting BB",
+      "BB_evaluation": "Pearson r and Spearman rho between predictions and BB observations (log2 when all values > 0 and skewness > 1) for glucose, fructose, malic acid and sucrose in leaf1 (seedling) and leaf2 (reproductive)",
+      "primary_families": {
+        "F6_BB_transfer": "8 one-sided tests (4 compounds x 2 stages), external_transfer rule"
+      },
+      "BB_ceiling": "within-BB GBLUP on the bins (5-fold x 10 repeats) and REML h2 per target, descriptive",
+      "TM": "segments from SNP50 calls (Mo17 versus Teo alleles in MO17_final.csv); grid markers in Mo17 segments -> MO17 dosage (amp507_on_AMPshared_grid.npz); in teosinte segments -> the Teo call only where the marker coincides with a SNP50 site, else missing; report the alignable fraction; predict and evaluate S7 (seedling leaf) and S8 (ear leaf 15 DAP) for glucose, fructose, malic acid and sucrose when present (uses tm_long.csv of task 1); within-TM GBLUP ceiling on SNP50; secondary, BH",
+      "secondary": "ratios log2(Glc/Suc), log2(Fru/Suc), log2(Hex/Suc) in BB; BB kernel sheet (82 lines) with step8 kernel G models refitted on the AMP-shared grid; all BH"
+    },
+    "T7_sequencing_plan": {
+      "folder": "sequencing_plan",
+      "bridge_id": "20261024-08_stage10_plan",
+      "candidates": "the 989 extended lines (genotyped, GC-MS in the original planting, no RNA-seq); new RNA-seq requires re-planting, so T and M are re-measured on the same samples (step8 scenario S1)",
+      "ranking": "primary = greedy CDmean (Rincent et al. 2012) with the 390 lines fixed in training, target set = all 1,428 genotyped CUBIC lines, GBLUP with K = VanRaden GRM of the grid and h2 = 0.5 (sensitivity 0.3 and 0.7), additions recorded up to 500; secondary = maximin diversity on the top-10 PCs, Ward-25 cluster balancing by under-representation in the a390, and random (20 draws); report overlaps and mean CD at k = 100, 200, 500",
+      "projection": "expected R2 and dR2 for T and GT at training n = 390 + k (k = 100, 200, 500) from the step8 curve_fits.csv parameters (all 4 forms; min-max range) for the 8 leaf targets x 2 schemes; same for scenario S3 (new lines); projections assume random selection and the same design; CDmean selection effect not quantified",
+      "costs": "CNY placeholder ranges (low-mid-high) until quotes arrive: RNA-seq library + PE150 about 6 Gb per sample 250-400-600; GC-MS primary metabolite profiling per sample 150-300-450; RNA extraction and QC per sample 30-50-80; planting, leaf sampling and freezing per line 50-100-200; plus a bridge set of 48 original a390 lines re-measured in the new planting to model planting and batch effects; report totals and dR2 per 10,000 CNY at k = 100, 200, 500 (do not overwrite step8 files)",
+      "design_notes": "recommend randomised injection order across genetic clusters, pooled QC injections every 10 samples, blanks, and the bridge set; cite the task-2 findings when available",
+      "outputs": [
+        "candidate_ranking.csv (989 rows, rank per criterion)",
+        "cd_curves.csv",
+        "projected_gains.csv",
+        "cost_scenarios.csv",
+        "sequencing_plan.md",
+        "figures"
+      ]
+    }
+  },
+  "primary_families_all": {
+    "F2a_leaf_G_ext": "5 primary leaf targets x 2 schemes = 10",
+    "F2b_leaf_GT_ext": "10",
+    "F2k_kernel_G": "9 kernel targets x 2 schemes = 18",
+    "F3a_leaf_SV": "(G_ext+SV) - G_ext, 5 primary leaf x 2 schemes = 10",
+    "F3k_kernel_SV": "(G+SV) - G, 9 kernel x 2 schemes = 18",
+    "F4_AMP_GT_vs_G": "GT - G for the mapped targets x 2 schemes (<= 18)",
+    "F5A_GReX_prior": "(G_ext + GReX_A) - G_ext, 5 primary leaf x 2 schemes = 10",
+    "F5B_GReX_clean": "(G_ext + GReX_B) - G_ext, 10",
+    "F6_BB_transfer": "8 one-sided tests (4 compounds x 2 stages), external_transfer rule"
+  },
+  "execution": {
+    "order": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7"
+    ],
+    "review": "the project lead reviews each deliverable before the next task is queued",
+    "each_task": "first verify the sha256 of this protocol, the shared code and the task's inputs; resumable with checkpoints; <= 8 GB RAM; <= 8 threads; temporary files under the step10 tmp folder; write only inside the task folder and the step10 download folder; never delete or modify earlier-step files",
+    "descriptor": {
+      "sandbox": "workspace-write",
+      "timeouts_min": {
+        "T1": 180,
+        "T2": 240,
+        "T3": 240,
+        "T4": 240,
+        "T5": 240,
+        "T6": 300,
+        "T7": 120
+      }
+    }
+  },
+  "outputs": {
+    "root": "maize_project/reports/step10_20261024",
+    "downloads": "data/cubic/external/step10",
+    "meta": "data/cubic/meta/step10",
+    "folders": [
+      "search_gaps",
+      "label_cleaning",
+      "sv_features",
+      "amp_kernel",
+      "grex",
+      "external_validation",
+      "sequencing_plan",
+      "synthesis"
+    ],
+    "required_per_task": [
+      "Chinese results_summary.md (list all deviations at the beginning)",
+      "summary.json",
+      "metrics_all.csv",
+      "contrasts.csv (family, p, p_holm, verdict)",
+      "preds/ in the standard format where applicable",
+      "figures png + pdf (figure-style colours: T #D9782D, G #2F6DB5, G+T #7B4FA3, grey #8C8C8C)"
+    ]
+  },
+  "deviations": "every departure from this protocol is listed at the top of results_summary.md with reason and consequence; a departure that changes a primary family (targets, tests, partitions or decision rules) requires stopping and reporting before results are computed"
+}

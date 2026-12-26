@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite this software and the PlantMPA data record. Cite the original studies for the datasets you use."
+title: "CropMetaCast v1.0.0: software and analysis scripts for predicting crop metabolite levels"
+type: software
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/CBCT-cbct/CropMetaCast"
+authors:
+  - family-names: "Li"
+    given-names: "Hechen"
+    affiliation: "College of Life Sciences, North China University of Science and Technology, Tangshan 063210, Hebei, China"
+  - family-names: "Liu"
+    given-names: "Quanlong"
+    affiliation: "Northwestern Polytechnical University, Xi’an, Shaanxi, China"
+  - family-names: "Yuan"
+    given-names: "Min"
+    affiliation: "College of Life Sciences, North China University of Science and Technology, Tangshan 063210, Hebei, China"
+  - family-names: "Hao"
+    given-names: "Guang"
+    affiliation: "College of Life Sciences, North China University of Science and Technology, Tangshan 063210, Hebei, China"
+keywords:
+  - metabolomics
+  - genomic prediction
+  - transcriptomics
+  - crop breeding

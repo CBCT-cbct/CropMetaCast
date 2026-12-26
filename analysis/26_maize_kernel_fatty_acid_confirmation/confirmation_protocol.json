@@ -1,0 +1,152 @@
+{
+ "title": "Maize kernel fatty-acid cards: confirmation of in-fold GWAS fixed effects (G_stack_FE) and run-day-cleaned training labels (L2) on new outer folds",
+ "frozen_before_any_new_fold_result": true,
+ "targets": [
+  "log2(Oleic/Linoleic)",
+  "Linoleic acid"
+ ],
+ "arms": {
+  "B": {
+   "model": "G_stack (GBLUP + RKHS, NNLS stack with intercept)",
+   "training_labels": "L1",
+   "targets": [
+    "log2(Oleic/Linoleic)",
+    "Linoleic acid"
+   ],
+   "role": "released model"
+  },
+  "A1": {
+   "model": "G_stack_FE (GBLUP + RKHS + GBLUP_FE)",
+   "training_labels": "L1",
+   "targets": [
+    "log2(Oleic/Linoleic)"
+   ]
+  },
+  "A2": {
+   "model": "G_stack",
+   "training_labels": "L2",
+   "targets": [
+    "log2(Oleic/Linoleic)"
+   ]
+  },
+  "A3": {
+   "model": "G_stack_FE",
+   "training_labels": "L2 (GWAS, fixed effects and stack all on L2)",
+   "targets": [
+    "log2(Oleic/Linoleic)"
+   ],
+   "role": "both changes together"
+  },
+  "A4": {
+   "model": "G_stack",
+   "training_labels": "L2",
+   "targets": [
+    "Linoleic acid"
+   ]
+  }
+ },
+ "labels": {
+  "L1": "order-spline residuals; training labels fitted on the rows actually used, evaluation labels fitted on all original outer-training rows",
+  "L2": "REML order spline + run-day random intercept + GRM genetic effect, fitted on the outer-training rows only; inner folds use the outer-training labels",
+  "evaluation": "every arm is scored against the same L1 test labels"
+ },
+ "grids": "v1.0 release grids (alpha 10^[-7,3] in 41 steps; RKHS h {0.25,0.5,1,2,4}); selection by pooled inner MSE, ties to larger alpha then smaller h",
+ "partitions": {
+  "seed": 20261201,
+  "random": "shuffled KFold, 5 outer folds, 3 inner folds, one seed (release construction)",
+  "relatedness": "size-balanced Ward-25 cluster folds, 5 outer, 3 inner (release construction); outer-training lines with GRM relationship > tau = 0.6772802784188465 to the outer test fold removed",
+  "check": "both constructions reproduce the stored release partitions exactly with the release seed 20261023"
+ },
+ "bootstrap": {
+  "weights": "stored Ward-50 cluster bootstrap weights of the release (B = 10000)",
+  "statistic": "pooled out-of-fold R2 over all 1327 lines, paired by line",
+  "CI": "2.5 and 97.5 percentiles of the paired bootstrap dR2",
+  "p": "(1 + #{dR2_b <= 0}) / (B + 1)"
+ },
+ "multiplicity": "Holm over the 8 contrasts below",
+ "contrast_rule": {
+  "improvement": "Holm p < 0.05 and dR2 >= 0.01 and CI lower bound > 0",
+  "worse": "CI upper bound < 0",
+  "otherwise": "no clear change",
+  "holm_alpha": 0.05,
+  "min_dR2": 0.01
+ },
+ "adoption_rule": "an arm passes if it is an improvement in at least one partition and not worse in the other",
+ "choice_order": {
+  "log2(Oleic/Linoleic)": {
+   "combination": "A3",
+   "singles": [
+    "A1",
+    "A2"
+   ],
+   "rule": "adopt A3 if it passes; otherwise the single passing arm; if both singles pass, the one with the larger minimum dR2 over the two partitions; otherwise keep the released model"
+  },
+  "Linoleic acid": {
+   "combination": null,
+   "singles": [
+    "A4"
+   ],
+   "rule": "adopt A4 if it passes; otherwise keep the released model"
+  }
+ },
+ "contrasts": [
+  {
+   "arm": "A1",
+   "baseline": "B",
+   "target": "log2(Oleic/Linoleic)",
+   "scheme": "random"
+  },
+  {
+   "arm": "A1",
+   "baseline": "B",
+   "target": "log2(Oleic/Linoleic)",
+   "scheme": "genetic"
+  },
+  {
+   "arm": "A2",
+   "baseline": "B",
+   "target": "log2(Oleic/Linoleic)",
+   "scheme": "random"
+  },
+  {
+   "arm": "A2",
+   "baseline": "B",
+   "target": "log2(Oleic/Linoleic)",
+   "scheme": "genetic"
+  },
+  {
+   "arm": "A3",
+   "baseline": "B",
+   "target": "log2(Oleic/Linoleic)",
+   "scheme": "random"
+  },
+  {
+   "arm": "A3",
+   "baseline": "B",
+   "target": "log2(Oleic/Linoleic)",
+   "scheme": "genetic"
+  },
+  {
+   "arm": "A4",
+   "baseline": "B",
+   "target": "Linoleic acid",
+   "scheme": "random"
+  },
+  {
+   "arm": "A4",
+   "baseline": "B",
+   "target": "Linoleic acid",
+   "scheme": "genetic"
+  }
+ ],
+ "gates": {
+  "partition set": "release partitions (seed 20261023)",
+  "checks": [
+   "B reproduces the released G_stack L1 out-of-fold predictions",
+   "A1 reproduces the stored G_stack_FE L1 predictions",
+   "A2 and A4 reproduce the stored G_stack L2 predictions"
+  ],
+  "tolerance": "max |prediction difference| <= 1e-6",
+  "use": "numerical reproduction only; never used to choose between arms"
+ }
+}

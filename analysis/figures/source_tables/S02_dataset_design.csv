@@ -1,0 +1,10 @@
+dataset,label,crop,layers,n_lines,n_lines_source,n_metabolites,T_design
+CUBIC_leaf,CUBIC leaf,maize,G+T+M,390,OOF predictions (atlas npz),66,matched
+CUBIC_kernel,CUBIC kernel,maize,G+M,1327,OOF predictions (atlas npz),66,no_T
+WiDiv,WiDiv leaf,maize,G+T+M,653,OOF predictions (atlas npz),26,matched
+AMP_kernel,AMP kernel,maize,G+T+M,293,OOF predictions (atlas npz),215,unmatched
+Rice210,Rice210 flag leaf,rice,G+T+M,210,OOF predictions (atlas npz),683,matched
+HZAU_leaf,HZAU leaf,rice,G+M,524,max N over metabolites in expectation_training_table_A1.csv,840,no_T
+HZAU_grain,HZAU grain,rice,G+M,502,max N over metabolites in expectation_training_table_A1.csv,837,no_T
+IPK,IPK shoot,canola,G+T+M,477,max N over metabolites in expectation_training_table_A1.csv,154,matched
+Canola_RIPR,RIPR leaf,canola,G+T+M,288,OOF predictions (atlas npz),14,T_only

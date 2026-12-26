@@ -1,0 +1,193 @@
+{
+  "title": "step3: technical correction, sugar module / multi-task, pathway scores, joint WiDiv+CUBIC training (T -> leaf sucrose)",
+  "fixed_at": "2026-10-09",
+  "status": "frozen before any step3 scoring except the disclosed infrastructure smoke test",
+  "shared_code": {
+    "path": "data/cubic/meta/step3/step3_common.py",
+    "sha256": "20af8422990693918125b3ddb7c8fef93b833c2f7744f9c7d4671d6a513c383e",
+    "rule": "import as step3_common; never edit in place; copy + document any change"
+  },
+  "environment": {
+    "conda_env": "maize-ml",
+    "threads_per_track": 4,
+    "seed_new_randomness": 20261009
+  },
+  "cohorts": {
+    "WiDiv": {
+      "n_lines": 653,
+      "n_sucrose_finite": 642,
+      "T": "pcm.get_data().T (39,756 B73 v5 primary transcripts)",
+      "labels": "pcm.sucrose_labels(); 26 metabolites from optimization_v1/cohort.npz (aligned by id; sucrose column verified identical)",
+      "technical_covariates": "pcm.load_C(): 12 MS-batch dummies, MS run order (+^2), collection order (+^2)",
+      "sequencing_batch": "flowcell and flowcell:lane recovered from the first read name of each ENA run (PRJEB67964; 750 runs, 14 flowcells; every one of the 653 lines matches exactly one run)",
+      "partitions": "pcm.frozen_partitions('random'|'genetic') (5 outer x 3 inner)",
+      "bootstrap": "step1 primary: 50 Ward clusters nested in 5 genetic groups, seed 20261007, B=10,000"
+    },
+    "CUBIC": {
+      "n_lines": 390,
+      "T": "results/cubic_T_log1pTPM_390lines.npz (log1p TPM, same 39,756 transcripts)",
+      "labels": "log2 relative peak area (13C-ribitol); sucrose + 20 metabolites matched to WiDiv names (Tyrosine excluded: 100% missing)",
+      "technical_covariates": "GC-MS sample number (sampling/processing order; injection order was randomised per the deposit)",
+      "sequencing_batch": "flowcell and flowcell:lane from first read names (10 flowcells + 4 lines unknown)",
+      "partitions": "cc.make_partitions(390, 20261008) and groups=ward25 (verified equal to the stored fold vectors)",
+      "bootstrap": "50 Ward clusters, seed 20261008, B=10,000"
+    }
+  },
+  "common_rules": {
+    "primary_feature_universe": "enzyme_T (pcm.enzyme_names()); secondary: full_T",
+    "model": "kernel ridge with the frozen selection rule (alpha grid cc.ALPHAS, inner 3-fold pooled standardised MSE); identical machinery to rounds 1-2 (cc.nested_cv)",
+    "label_scales": {
+      "L1_primary": "technical-adjusted labels fitted on TRAINING rows only: WiDiv OLS on the 16 C columns; CUBIC cubic spline of sample number (step3_common.technical_label_fn)",
+      "L0_secondary": "raw labels (comparability with rounds 1-2)"
+    },
+    "metrics": "pooled out-of-fold R2 (1 - SSE/SST around the evaluation-label mean) and Pearson r; percentile 95% CI by the cohort's cluster bootstrap (B=10,000); paired contrasts use identical bootstrap weights",
+    "p_values": "two-sided bootstrap p = 2*min(P(d<=0), P(d>=0)), floor 1/B",
+    "multiplicity": "Holm within each track's primary family (alpha 0.05); secondary/exploratory analyses get unadjusted 95% CIs and are labelled exploratory",
+    "decision_rule": "improvement = Holm p < 0.05 AND point gain >= 0.01 in R2 (>= 0.02 in r for r-based contrasts) AND CI lower bound > 0; worse = CI upper bound < 0; otherwise no clear change",
+    "reproduction_gates": "before any new analysis: step3_common.gate_widiv (enzyme_T random L0 R2 = 0.092671 +/- 1e-5) and gate_cubic (within enzyme_T random raw predictions max |diff| < 1e-3 vs results/predictions_long.csv)",
+    "no_test_selection": "no configuration, hyperparameter or feature set may be chosen using outer-fold test performance; all pre-specified configurations are reported",
+    "outputs": "per track folder maize_project/reports/step3_20261009/<track>/ : metrics_all.csv, primary_contrasts.csv, predictions_long.csv, summary.json, results_summary.md"
+  },
+  "tracks": {
+    "A_batch": {
+      "name": "Batch effect removal",
+      "T_variants": {
+        "T0": "no correction",
+        "T1": "flowcell effects removed (batch_hook, levels with >=5 training rows)",
+        "T2": "flowcell:lane effects removed",
+        "T3": "top-k training PCs removed, k in {2,5,10,20} each reported, plus T3sel = k chosen per outer fold from {0,2,5,10,20} by inner-CV loss",
+        "T4": "order-related T variation removed (WiDiv collection order; CUBIC sample number; order_hook)",
+        "T5": "T1 + T4"
+      },
+      "label_variants": [
+        "L0",
+        "L1"
+      ],
+      "primary_family": [
+        {
+          "id": "A1",
+          "per": "cohort x scheme (4 tests)",
+          "contrast": "R2(T1, train L1 -> eval L1) - R2(T0, train L1 -> eval L1), enzyme_T",
+          "metric": "dR2"
+        },
+        {
+          "id": "A2",
+          "per": "cohort x scheme (4 tests)",
+          "contrast": "r(T0, train L1 -> eval L1) - r(T0, train L0 -> eval L1), enzyme_T",
+          "metric": "dr (R2 is not used because raw-trained predictions carry the raw-label intercept)"
+        }
+      ],
+      "secondary": [
+        "all T x L combinations, enzyme_T and full_T",
+        "diagnostics: eta^2 of flowcell on labels and top-10 T PCs; Cramer V flowcell x MS batch (WiDiv); flowcell vs collection order / sample number"
+      ]
+    },
+    "B_sugar_module": {
+      "name": "Sugar module",
+      "sugars": {
+        "WiDiv": [
+          "Sucrose",
+          "Fructose",
+          "D-glucose",
+          "D-glucose 6-phosphate",
+          "Raffinose",
+          "Myo inositol"
+        ],
+        "CUBIC": [
+          "Sucrose",
+          "Fructose",
+          "Glucose",
+          "Glucose-6-phosphate",
+          "Raffinose",
+          "Myo-Inositol"
+        ]
+      },
+      "B0": "per-metabolite predictability: enzyme_T and full_T ridge for every metabolite (WiDiv 26, CUBIC 20 matched), both schemes, L1 and L0",
+      "B1": "sugar-module score = PC1 of the 6 L1-adjusted, training-standardised sugars (training-median imputation; loadings fitted on training rows; sign: sucrose loading > 0); predicted with enzyme_T / full_T ridge",
+      "B2": "multi-task reduced-rank kernel ridge: all metabolites (L1, training-standardised, training-median imputed) fitted jointly with the enzyme_T kernel; fitted training values projected on their top-r right singular vectors; (alpha, r), r in {1,2,3,5,8,all}, chosen by inner-CV sucrose loss; sucrose column evaluated",
+      "B3": "as B2 but over the 6 sugars only",
+      "implementation_gate": "a custom multi-output solver must reproduce cc.nested_cv single-task enzyme_T sucrose predictions (max |diff| < 1e-6) when r = all",
+      "primary_family": [
+        {
+          "id": "B2",
+          "per": "cohort x scheme (4 tests)",
+          "contrast": "R2(B2 multi-task sucrose, L1) - R2(single-task enzyme_T sucrose, L1)",
+          "metric": "dR2"
+        }
+      ],
+      "secondary": [
+        "B0 profile",
+        "B1 module R2/r",
+        "B3",
+        "full_T",
+        "L0"
+      ]
+    },
+    "C_pathways": {
+      "name": "Pathway features",
+      "membership": "data/optimization_pathways/pathway_membership.tsv (CornCyc 8.0; v5 gene ids matched to transcript ids by stripping _T###); pathways with >= 3 member genes in the data",
+      "focused_regex": "(?i)sucrose|starch|glycoly|gluconeogen|calvin|trehalose|raffinose|stachyose|UDP-.*(glucose|galactose)|fructose|glucose|galactose|inositol|sugar|glycogen|pentose phosphate",
+      "feature_sets": {
+        "P_focus_mean": "mean of training-standardised member genes, focused pathways (primary)",
+        "P_focus_pc1": "training-fold PC1 per focused pathway (sign aligned with the mean score)",
+        "P_all_mean": "all pathways, mean score",
+        "P_all_pc1": "all pathways, PC1 score"
+      },
+      "null": "size-matched random gene sets (each focused pathway replaced by random QC-kept genes of the same size), 200 replicates per cohort x scheme on L1; empirical p = (1 + #null >= observed)/(1 + 200); a faster equivalent implementation is allowed if it reproduces cc.nested_cv on the observed set (max |diff| < 1e-6)",
+      "transfer": "frozen WiDiv -> CUBIC: train on all WiDiv L1 labels (alpha by WiDiv outer-fold pooled loss as in cc.frozen_fit_apply), CUBIC genes standardised with CUBIC statistics (label-free), evaluate r vs CUBIC sample-number-adjusted labels (all 390 rows)",
+      "primary_family": [
+        {
+          "id": "C1",
+          "per": "cohort x scheme (4 tests)",
+          "contrast": "R2(P_focus_mean, L1) - R2(enzyme_T genes, L1)",
+          "metric": "dR2"
+        },
+        {
+          "id": "C2",
+          "per": "1 test",
+          "contrast": "transfer r(P_focus_mean) - transfer r(enzyme_T genes), WiDiv -> CUBIC, L1",
+          "metric": "dr"
+        }
+      ],
+      "prior_result_to_acknowledge": "optimization_v1: T_pathway_Ridge 0.068/0.061 < T_enzyme_Ridge 0.103/0.085"
+    },
+    "D_joint": {
+      "name": "Joint training",
+      "features": "the 39,756 shared transcripts; T z-scored within cohort using that cohort's TRAINING rows (target-cohort statistics when it has no training rows, label-free); G excluded (different genome builds)",
+      "labels": "L1 within each cohort, then z-scored within cohort (training rows)",
+      "D1": "target cohort A in {WiDiv, CUBIC}, scheme s: outer k trains on A.train_k + all of cohort B and tests on A.test_k; inner folds = A inner folds (+ all of B); compared with A-only training on the same folds",
+      "D2": "leave-one-cohort-out: train on all of B (alpha by B's outer-fold pooled loss), predict all of A; evaluate r (and R2 on z-scored labels)",
+      "gate": "A-only training must reproduce the track-A T0/L1 enzyme_T R2 (|diff| < 1e-6)",
+      "primary_family": [
+        {
+          "id": "D1",
+          "per": "cohort x scheme (4 tests)",
+          "contrast": "R2(pooled, L1) - R2(A-only, L1), enzyme_T",
+          "metric": "dR2"
+        },
+        {
+          "id": "D2",
+          "per": "2 directions",
+          "contrast": "LOCO r vs 0, enzyme_T, L1",
+          "metric": "r"
+        }
+      ],
+      "secondary": [
+        "full_T",
+        "L0"
+      ]
+    }
+  },
+  "pilot_disclosure": {
+    "what": "infrastructure smoke test on WiDiv random partition only, enzyme_T, after the variants and contrasts above were drafted",
+    "values": {
+      "T0_L1_R2": 0.0718,
+      "T1_flowcell_L1_R2": 0.077,
+      "T3_pc10_L1_R2": 0.0332,
+      "T0_trainL0_evalL1_r": 0.2356,
+      "T0_L1_r": 0.2716
+    },
+    "consequence": "A2 is assessed with r instead of R2 because raw-trained predictions carry the raw-label intercept on the L1 scale (R2 = -0.235 there); no other design element was changed"
+  },
+  "expected_effect_sizes": "modest (dR2 0-0.03); prior negative results for pathways (optimization_v1) and label correction (E8, B97 calibration) must be cited"
+}

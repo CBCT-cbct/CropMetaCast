@@ -1,0 +1,773 @@
+{
+  "step": 12,
+  "fixed_at": "2026-10-28T09:26:48",
+  "handoff_document": {
+    "path": "data/cubic/meta/step12/step12_handover_document.md",
+    "sha256": "767a76d39f031c8e316f1f1b99f251e4faaa0601cc27b94272674abba63dba11"
+  },
+  "tuning_spec": {
+    "path": "data/cubic/meta/step12/step12_tuning_plan.md",
+    "sha256": "d46c7d0a070787d4cfab5de020ac8457952879f45917e7d4b67d909f3c17b2a7"
+  },
+  "partitions": {
+    "design": "nested CV, 7 outer x 6 inner (train ~71.4%, tuning ~14.3%, test ~14.3%)",
+    "function": "cubic_core.make_partitions(n, 20261028, groups, n_outer=7, n_inner=6)",
+    "leaf": {
+      "n": 390,
+      "random_groups": null,
+      "genetic_groups": "ward25 from analysis_set_and_frozen_scores.csv"
+    },
+    "kernel": {
+      "n": 1327,
+      "random_groups": null,
+      "genetic_groups": "ward25 from clusters_kernel.csv"
+    },
+    "relatedness_exclusion_tau": 0.6772802784188465
+  },
+  "tuning_rules": {
+    "criterion": "mean standardized inner MSE over 6 inner tuning sets; one-SE rule as sensitivity",
+    "grid_edge_extension": "3 decades (integers: double range), max 3 extensions",
+    "optuna": "TPE seed 20261028+unit; MedianPruner(n_warmup_steps=2) over inner folds; min 100 trials; stop if best improves <0.5% over last 50; max 400; range extension +100 trials if within 2% of bounds (max 2)",
+    "early_stopping": "trees patience 100 (max 5000); MLP patience 30 epochs (max 2000); outer refit uses median inner best iteration",
+    "feature_construction": "tuned jointly in inner CV; all screening on training rows only"
+  },
+  "families": {
+    "leaf_T": [
+      "T1 ridge",
+      "T2 elastic net",
+      "T3 PLS",
+      "T4 KRR-RBF",
+      "T5 SVR-RBF",
+      "T6 LightGBM",
+      "T7 XGBoost",
+      "T8 random forest",
+      "T9 extra trees",
+      "T10 MLP",
+      "T11 multi-task MLP"
+    ],
+    "G": [
+      "G1 GBLUP (REML; alpha grid control)",
+      "G2 additive+dominance",
+      "G3 RKHS h=2^-6..2^6",
+      "G4 elastic net SNP",
+      "G5 BayesB/BayesC (BGLR)",
+      "G6 LightGBM",
+      "G7 XGBoost",
+      "G8 random forest",
+      "G9 extra trees",
+      "G10 MLP",
+      "G11 in-fold GWAS fixed effects",
+      "G12 AMP SNP-set kernel (O/L, linoleic)",
+      "G13 annotation-weighted GBLUP (conditional on PlantCaduceus table)"
+    ],
+    "combination": [
+      "C1 leaf G+T multi-kernel",
+      "C2 Stack12 (NNLS or ridge stacking, forward component selection)",
+      "C3 AutoGT/AutoG (secondary)"
+    ],
+    "grids": "see handoff document section 6 (authoritative)"
+  },
+  "baselines_oldgrid": {
+    "Reduced_T_Gext": "T ridge cc.ALPHAS + GE4 (FINE_ALPHAS) + GE5 (H_GRID 0.25-4, FINE_ALPHAS), NNLS",
+    "Reduced_Gext_only": "GE4 + GE5 NNLS",
+    "G_stack": "step8 B2",
+    "G_stack_FE": "step11 adopted O/L model"
+  },
+  "primary_tests": [
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "D-glucose",
+      "scheme": "random",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "D-glucose",
+      "scheme": "genetic",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "Fructose",
+      "scheme": "random",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "Fructose",
+      "scheme": "genetic",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "D-malic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "D-malic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "log2(Glc/Suc)",
+      "scheme": "random",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "log2(Glc/Suc)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "log2(Fru/Suc)",
+      "scheme": "random",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12a",
+      "tissue": "leaf",
+      "target": "log2(Fru/Suc)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_GT",
+      "arm_B": "Reduced_T_Gext_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "D-glucose",
+      "scheme": "random",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "D-glucose",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "Fructose",
+      "scheme": "random",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "Fructose",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "D-malic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "D-malic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "log2(Glc/Suc)",
+      "scheme": "random",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "log2(Glc/Suc)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "log2(Fru/Suc)",
+      "scheme": "random",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12b",
+      "tissue": "leaf",
+      "target": "log2(Fru/Suc)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_leaf",
+      "arm_B": "Reduced_Gext_only_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Sucrose",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Sucrose",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Raffinose",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Raffinose",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Oleic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Oleic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Linoleic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Linoleic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Palmitic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Palmitic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_FE_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_FE_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Lysine",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Lysine",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Methionine",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "Methionine",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "AA_index",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12c",
+      "tissue": "kernel",
+      "target": "AA_index",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel",
+      "arm_B": "G_stack_oldgrid",
+      "train_labels": "L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel+AMPset",
+      "arm_B": "Stack12_G_kernel",
+      "train_labels": "L2"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel+AMPset",
+      "arm_B": "Stack12_G_kernel",
+      "train_labels": "L2"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "Linoleic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel+AMPset",
+      "arm_B": "Stack12_G_kernel",
+      "train_labels": "L2"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "Linoleic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel+AMPset",
+      "arm_B": "Stack12_G_kernel",
+      "train_labels": "L2"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel(with G11) L2",
+      "arm_B": "G_stack_FE_oldgrid L1",
+      "train_labels": "A:L2;B:L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel(with G11) L2",
+      "arm_B": "G_stack_FE_oldgrid L1",
+      "train_labels": "A:L2;B:L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "Oleic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel L2",
+      "arm_B": "Stack12_G_kernel L1",
+      "train_labels": "A:L2;B:L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "Oleic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel L2",
+      "arm_B": "Stack12_G_kernel L1",
+      "train_labels": "A:L2;B:L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "Linoleic acid",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel L2",
+      "arm_B": "Stack12_G_kernel L1",
+      "train_labels": "A:L2;B:L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "Linoleic acid",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel L2",
+      "arm_B": "Stack12_G_kernel L1",
+      "train_labels": "A:L2;B:L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "random",
+      "arm_A": "Stack12_G_kernel L2",
+      "arm_B": "Stack12_G_kernel L1",
+      "train_labels": "A:L2;B:L1"
+    },
+    {
+      "family": "F12d",
+      "tissue": "kernel",
+      "target": "log2(Oleic/Linoleic)",
+      "scheme": "genetic",
+      "arm_A": "Stack12_G_kernel L2",
+      "arm_B": "Stack12_G_kernel L1",
+      "train_labels": "A:L2;B:L1"
+    }
+  ],
+  "decision_rule": "improvement: Holm p<0.05 within family AND dR2>=0.01 AND 95% CI lower>0; worse: CI upper<0; else no clear change",
+  "statistics": {
+    "metric": "pooled out-of-fold R2 (1-SSE/SST around evaluation-label mean)",
+    "bootstrap": "cluster bootstrap count weights, B=10,000 (leaf bootstrap_weights_leaf.npy; kernel bootstrap_weights_kernel.npy)",
+    "p": "one-sided (1+#{dR2_b<=0})/(B+1)",
+    "kernel_scoring_labels": "L1 evaluation labels for all kernel contrasts"
+  },
+  "gates": [
+    "G1 partitions",
+    "G2 baseline reproduction on old 5-fold partitions (max abs diff <= 1e-6)",
+    "G3 tuning-engine synthetic check",
+    "G4 leakage assertions",
+    "G5 timing projection (report if >1.5x estimate)"
+  ],
+  "outputs": {
+    "OUT12": "maize_project/reports/step12_20261028/run",
+    "EXT12": "data/cubic/external/step12"
+  },
+  "out_of_scope": [
+    "multi-trait models (step11: 0/28)",
+    "cross-cohort pooling (step11: 0/12)",
+    "new sequencing (user decision 2026-10-28)"
+  ],
+  "inputs": [
+    {
+      "path": "data/cubic/results/cubic_T_log1pTPM_390lines.npz",
+      "bytes": 63615262,
+      "sha256": "aa88e4cd9bf9f4fc1d148862975c69204d84d9c0134b06394af6e86221239eb7"
+    },
+    {
+      "path": "data/cubic/results/analysis_set_and_frozen_scores.csv",
+      "bytes": 63200,
+      "sha256": "1ee98193eab57072a918cfff939960c6ae97640873cd2f52d388ba16f897db3d"
+    },
+    {
+      "path": "data/cubic/meta/cubic_leaf_metabolome85_log2.csv",
+      "bytes": 1787812,
+      "sha256": "1e7461530839eacee241d6c969d136f855ebc785115968c42c6554b5c62b9bfa"
+    },
+    {
+      "path": "data/cubic/geno/cubic_grid20kb.npz",
+      "bytes": 31280816,
+      "sha256": "234e2a486f0b99f4a6d082433bd42fc98f972d980b8410d8d705834e9523e1c1"
+    },
+    {
+      "path": "data/cubic/meta/step4/extended_lines_989.csv",
+      "bytes": 168800,
+      "sha256": "714ff112aea21febc4006f0080307bec4899154c36ba49c8d1e1e73862da6b06"
+    },
+    {
+      "path": "data/cubic/meta/step4/grm_1379.npy",
+      "bytes": 7606692,
+      "sha256": "162024e5b13e5d30df2f9d1143fce7ddb57df56224fa4246abf413632fe02021"
+    },
+    {
+      "path": "data/cubic/meta/step4/grm_1379_ids.txt",
+      "bytes": 11432,
+      "sha256": "cae9dac4405ee7535afad93f0e9d1f1b8a2bf8846b13e45d1d71e29109446a14"
+    },
+    {
+      "path": "data/cubic/meta/step4/relatedness_threshold.json",
+      "bytes": 212,
+      "sha256": "d5a50c62f3e41a47827087429790a5b352555d973b2071b3bfdbe43bb89c1c76"
+    },
+    {
+      "path": "data/cubic/meta/step4/leaf_tuning_common.py",
+      "bytes": 10958,
+      "sha256": "eb892abd1b97b3e92f88d4a0ea22b5c9a4069e32f41dd03e0e2ebc623c8a9e85"
+    },
+    {
+      "path": "data/cubic/meta/step4/final_models_step4.py",
+      "bytes": 10091,
+      "sha256": "ec5f09aaa611a2ab2ba1d692b3440f5eeb2fefb118db548a77a23e2e6e0368d3"
+    },
+    {
+      "path": "data/cubic/meta/cubic_core.py",
+      "bytes": 15798,
+      "sha256": "f74225e1ee3435f53ebd847df5d500a43afa2c4a9feb078cb4ccaa209c3ef7dc"
+    },
+    {
+      "path": "data/cubic/meta/pipeline_core.py",
+      "bytes": 24746,
+      "sha256": "e9d9cf3bd0be70756e3b7608edbd0d479b0c2073131fae11aded77c558fe81c7"
+    },
+    {
+      "path": "data/cubic/meta/protocol_cubic.json",
+      "bytes": 5601,
+      "sha256": "3a48e5d3bf5b801b7595345c9280411ca571a6b6e8c1adecae6cfafde4c82b63"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/kernel_data.npz",
+      "bytes": 603028,
+      "sha256": "6fbf2d826fb291b9e4e092962126fb4bad6bd97c35544424c8b6e779993dc863"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/kernel_log2.csv",
+      "bytes": 1770510,
+      "sha256": "8275624b8d6587129516087508093332d62f02bac2e31fc5465770cfe29a582b"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/sample_factors.csv",
+      "bytes": 175476,
+      "sha256": "f124356c49e81eaee845ab135a6e3d172c8313776eab70f743fc3069561dda1b"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/grm_kernel.npy",
+      "bytes": 7043844,
+      "sha256": "d27cd009c689d835d74ee93a119ecd9078b7e0d9fc8e29ca3c2a12de60e86d73"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/clusters_kernel.csv",
+      "bytes": 18360,
+      "sha256": "490f0a4cb243dad53b67df399f0683e9f7f99d0dbe13dd0117fe62f460537c01"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/bootstrap_weights_kernel.npy",
+      "bytes": 13270128,
+      "sha256": "b3bae1c3367670d48db919e30ff5e92a4eded4789e86f8159994d1dca65009d5"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/setup/prediction_methods.json",
+      "bytes": 646,
+      "sha256": "2e6683393c788897c78e29dd330823da9147d824fc5e88833f535dd614e2d8cc"
+    },
+    {
+      "path": "maize_project/reports/step10_20261024/label_cleaning/design/bootstrap_weights_leaf.npy",
+      "bytes": 31200128,
+      "sha256": "f7028e3af4243209a56ecdfa93b62bc283c075202b3a54a9866178f095611cf9"
+    },
+    {
+      "path": "maize_project/reports/step6_20261018/ratio/final_models_step6_ratio/ratio_kernel.py",
+      "bytes": 5391,
+      "sha256": "aa3720041a8224d01824f7d0ffa21d3111ab7d6785699ed5805f49b6cef2722a"
+    },
+    {
+      "path": "maize_project/reports/step6_20261018/ratio/final_models_step6_ratio/predict_step6_ratio.py",
+      "bytes": 7431,
+      "sha256": "007b67ffc3cd75555296b9c2c02bed6955c30d09336d46d95823b0b86eb54273"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/scripts/kernel_common.py",
+      "bytes": 6448,
+      "sha256": "34958406ef8da80dbb8a196c8a748c1f108058c52fdeffd2fca605dc1cbef76f"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/scripts/kernel_labels.py",
+      "bytes": 1407,
+      "sha256": "c34af59cf601ef744f8cca795fb2bfad856ab1964cd58244430fc012572dc17a"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/scripts/kernel_models.py",
+      "bytes": 6455,
+      "sha256": "eeeb2782f08a7757b51dac3ffcb9a2a219fcce00001b5db1898b5939128ed803"
+    },
+    {
+      "path": "maize_project/reports/step8_20261023/kernel/scripts/statistics_kernel.py",
+      "bytes": 14195,
+      "sha256": "1b5bccf08975cbb5857e9263c849aeb73ab505851e92141e83ebdcdc3e361d72"
+    },
+    {
+      "path": "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_l2.py",
+      "bytes": 10920,
+      "sha256": "5b889e7391906275a662eaf087c0cf0cb8205f29178dc59817d40d3c9a5c6fe5"
+    },
+    {
+      "path": "maize_project/reports/step10_20261024/label_cleaning/scripts/stage10_data.py",
+      "bytes": 4257,
+      "sha256": "c548c18e37cc4a4f0b3719f1b16b9d7c7ed269bc459c5f8b17585e8ca7d99bc2"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/kernel_loci/scripts/fe_models.py",
+      "bytes": 3399,
+      "sha256": "6c0d7b26b95eb0b77426390959880c975d93361a5c0544d979f4bf21a0e1a20e"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/kernel_loci/scripts/run_fe.py",
+      "bytes": 9206,
+      "sha256": "7bb29d8ae95fbcaac3d4627f055fadc29cc7ae983418df6f9858ccc284fb0744"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/kernel_loci/scripts/run_amp.py",
+      "bytes": 10505,
+      "sha256": "8d9c47b71a9af2ec98f2d38b3e0ffc62835141a85848a7ad87e1336215f8d59f"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/kernel_loci/scripts/compute_statistics.py",
+      "bytes": 5667,
+      "sha256": "63407144f37da61675b6fb9d7902c86da8e1d3b4a98222889ded94871abb9b23"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/kernel_loci/amp_gwas_leads.csv",
+      "bytes": 7488,
+      "sha256": "9091dc8d147ee6e923f992d921a4c6f930ea4a69244d56f73384a8e2a2b77035"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/kernel_loci/amp_snp_sets.json",
+      "bytes": 63415,
+      "sha256": "180ed6ce569f14bfaefff4d37d8766c93bb47cfd7329086a5993b6dd35f00703"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/kernel_loci/amp_trait_mapping.json",
+      "bytes": 1370,
+      "sha256": "3ea07eb0daaf8b1b23e2636b879cb46067a6fa3e80cf243004d70ed61cd0e00b"
+    },
+    {
+      "path": "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Glucose__random__L1.csv",
+      "bytes": 34997,
+      "sha256": "33cd066a291d635dc37059119039b859812d676b9591d4c74e877e3d0190059a"
+    },
+    {
+      "path": "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Glucose__genetic__L1.csv",
+      "bytes": 35369,
+      "sha256": "5d8d8c8704aa817d9258bf365858a1a7cf267308ddce2ee34a4be727bcd6ee88"
+    },
+    {
+      "path": "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Fructose__random__L1.csv",
+      "bytes": 34559,
+      "sha256": "83de6c082a18031dc6a19ed260e60679a673e465e588c2e3da7189715d894032"
+    },
+    {
+      "path": "maize_project/reports/step4_20261009/final/sensitivity/Reduced_T_Gext__Fructose__genetic__L1.csv",
+      "bytes": 34950,
+      "sha256": "3c73f5ac96170234ecb2b00e5a611de8de0de152c0e57bcd454c08af15df583f"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/multitrait/baseline_kernel/preds/G_stack__Linoleic_acid__random__L1.csv",
+      "bytes": 124870,
+      "sha256": "6a40fee6ee2914ea65ca86179c4dc168e20aa6dcf4b3dcfd08f4ddd82c7e4d08"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/multitrait/baseline_kernel/preds/G_stack__Linoleic_acid__genetic__L1.csv",
+      "bytes": 126616,
+      "sha256": "7db4bd54144ffd157f81cf274cb34c5cf5031aeda16aa36e7c3c11c01867b37e"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/multitrait/baseline_kernel/preds/G_stack__Methionine__random__L1.csv",
+      "bytes": 120555,
+      "sha256": "65a305b33f307ea8611a03f6535ad627a8debdc28744d67757ec8d957e247498"
+    },
+    {
+      "path": "maize_project/reports/step11_20261025/multitrait/baseline_kernel/preds/G_stack__Methionine__genetic__L1.csv",
+      "bytes": 123783,
+      "sha256": "4975ee9c4b0dedfde6a37d318e15a6f73a8b60345b06979cc20eef29423507b6"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "protocol_step10_addendum_T8_search",
+  "parent_protocol_sha256": "da894afb6e1c0e18f3aa915853d08b93dedbf3658025ed13faaa6c67266a932c",
+  "fixed_at": "2026-10-24T21:02:29",
+  "trigger": "user message 2026-10-24 relaying the advisor: the T->M span skips the protein (enzyme) layer; collect intermediate-layer data or metabolic-pathway weight data",
+  "status": "search and data products only (no model fitting with metabolite labels); a modelling task (task 8) will be pre-specified separately after these results",
+  "prior_results_to_respect": "earlier rounds: CornCyc 8.0 pathway-mean aggregation did not improve leaf sucrose in CUBIC (0 improvement / 5 tests; 2 worse) and was worse than gene-level enzyme T in WiDiv (dR2 -0.036 and -0.040, Holm p 0.024/0.034); step7 CAMERA tests used GO BP and KEGG zma sets",
+  "track_P_proteome": {
+    "questions": [
+      "for each known proteome resource (step9 inventory rows R9-049, R9-068, R9-069, R9-071, R9-073, R9-077, R9-103 and any other 'proteom' row): is a per-line processed protein abundance table publicly downloadable; tissue, stage, n lines, line names, overlap with AMP (507 ids), CUBIC (1,428 ids) and an unpublished panel; which other layers (G, T, M) exist for the same lines and whether from the same planting",
+      "new search (2015-2026) for maize population proteomes (>= 50 lines, any tissue, leaf and kernel first) and for per-line T + P (+ M) datasets",
+      "reference mRNA-protein paired atlases (B73 tissues or a few lines): if a processed paired table is downloadable, compute per-gene Spearman between mRNA and protein across samples and map to B73 v5 gene ids (candidate gene weights)",
+      "AMP route: if a kernel or seed proteome covers AMP lines (e.g. Jiang 2019, 98 inbreds), count overlap with the GSE110315 5-DAP T lines and the AMP LC-MS metabolite lines (feasibility of T -> P -> M in AMP kernels)"
+    ],
+    "standard": "step-9 verification standard (open the record or file listing; recount lines from files); unverified items are leads; processed tables only (no raw MS), <= 2 GB per dataset, <= 10 GB in total, to data/cubic\\external\\step10\\intermediate\\proteome",
+    "outputs": "maize_project/reports/step10_20261024/intermediate_layers/proteome: proteome_inventory.csv, verification_log.csv, sources.csv, downloads_log.csv, mrna_protein_concordance.csv (if feasible), amp_overlap.csv (if feasible), results_summary.md"
+  },
+  "track_N_network": {
+    "source": "local CornCyc 8.0 flat files and derived tables in maize_project\\data\\optimization_pathways (raw\\corncyc8\\*.dat, gene_id_mapping.tsv, gene_reaction_evidence.tsv, target_mapping.tsv, pathway_membership.tsv, manifest.json)",
+    "currency_rule": "frozen before any distance is computed: a fixed list (H2O, H+, O2, CO2, phosphate, diphosphate, ATP, ADP, AMP, GTP, GDP, UTP, UDP, CTP, CDP, NAD+, NADH, NADP+, NADPH, FAD, FADH2, coenzyme A, ammonium/ammonia, hydrogen peroxide) plus any compound with degree above the 99th percentile of the compound-reaction graph, except the CUBIC targets themselves; written to currency_metabolites.txt with its sha256",
+    "products": [
+      "mapping of all 85 CUBIC compounds to CornCyc compound ids (exact name or documented synonym; ambiguities listed)",
+      "gene -> reaction edges with evidence, v5 gene ids",
+      "per gene x target: minimum reaction-step distance d (1 = gene's reaction consumes or produces the target; up to 6), counts of reactions within 1, 2, 3 steps, and weight w = exp(-(d - 1)); for the 8 leaf and 9 kernel primary targets and all mapped CUBIC compounds",
+      "coverage against the expression genes (shared_T_training.npz gene_names: 39,756 transcripts, 23,964 kept): fraction with any CornCyc reaction, and per target the number of genes at d <= 1, 2, 3",
+      "optional cross-check with KEGG zma for the leaf primary targets if rest.kegg.jp is reachable and a gene-id route exists",
+      "inventory of maize genome-scale metabolic models (SBML/JSON with gene-reaction rules): availability, gene-id version, tissues/compartments, coverage of the 85 compounds, feasibility of transcript-constrained flux for 390 lines; small model files downloaded to data/cubic\\external\\step10\\intermediate\\gem"
+    ],
+    "outputs": "maize_project/reports/step10_20261024/intermediate_layers/pathway_network: compound_mapping.csv, currency_metabolites.txt, gene_reaction_edges.csv, gene_target_distance.csv.gz, coverage.csv, kegg_crosscheck.csv (optional), gem_inventory.csv, checks.json, results_summary.md"
+  },
+  "rules": "no modification of earlier files; no credentials; respect access controls (a blocked domain is requested once through the platform or logged as blocked; no mirrors or proxies); default python environment for processing (do not install into maize-ml); Chinese results_summary.md with all deviations first"
+}

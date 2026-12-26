@@ -1,0 +1,38 @@
+{
+  "title": "step11 addendum A1: corrected gates for T3 (cross-cohort) and T4 (multi-trait) after both runs stopped at protocol gates",
+  "fixed_at": "2026-10-27T21:09:31",
+  "base_protocol": {
+    "path": "data/cubic/meta/step11/protocol_step11.json",
+    "sha256": "d41ede34fee10b38688f9ef14ea3308060fac35f282f9b4d44b99ef1557ae514"
+  },
+  "reason": {
+    "T3": "the frozen ridge_full_T selects genes per training set (23,814-24,060 of 39,756 raw genes) while expr_widiv_t5.npy holds a fixed 23,964-gene set; every training set lacks 40-269 WiDiv features (union 963), so the T3 gate 'CUBIC block equals the frozen kernel' cannot be met on the available inputs (kernel differences 0.0044-0.0348)",
+    "T4": "the single-replicate simulation gate (every Sigma entry within 15%) failed at 20.4% (Frobenius, Sigma_g) with converged EM; with n = 1,000 related lines a single replicate cannot separate sampling error from implementation error, so the gate is replaced by a likelihood-optimality check plus a Monte-Carlo bias check"
+  },
+  "results_seen_before_addendum": "none for T3 or T4 (no new-model result was computed in either stopped run); T1 and T2 results were seen and do not motivate any change here",
+  "T3_changes": {
+    "feature_support": "for every training set (outer and inner) use G_fit = (frozen ridge_full_T gene set of that training set) intersected with the 23,964 genes of expr_widiv_t5.npy. CUBIC rows keep the frozen fold-wise transformation restricted to G_fit; WiDiv rows: each gene of G_fit re-standardised within WiDiv (653 lines; zero-SD genes set to 0) with the same per-gene scaling and 1/|G_fit| kernel normalisation; genes outside G_fit are dropped for both cohorts in that fit",
+    "baselines": "T_base_prime = ridge with the frozen alpha grid and inner rule on CUBIC training rows only with G_fit (identical to T_XC at w = 0); GT_base_prime = NNLS stack with intercept of {T_base_prime, GE4_gblup_ext, GE5_rkhs_ext}",
+    "gates": [
+      "the CUBIC-only block of the joint kernel equals the T_base_prime kernel within 1e-8",
+      "w = 0 reproduces T_base_prime inner and outer predictions within 1e-6",
+      "diagnostic, not blocking: R2(T_base_prime) - R2(T_base) and R2(GT_base_prime) - R2(GT_base) with Ward-50 CI for every primary and secondary cell"
+    ],
+    "primary_families": {
+      "F11e_XC_T": "R2(T_XC) - R2(T_base_prime), 3 targets x 2 schemes = 6, Holm, rule 'contrast'",
+      "F11f_XC_GT": "R2(GT_XC) - R2(GT_base_prime), 6, Holm, rule 'contrast'"
+    },
+    "interpretation": "deployment conclusions combine F11f with the GT_base_prime - GT_base diagnostic",
+    "unchanged": "targets, schemes, partitions, bootstrap weights, w and alpha grids, label rules, decision rules and all secondary analyses (with *_base_prime in place of *_base)"
+  },
+  "T4_changes": {
+    "gate_replaced": "replace the single-replicate 15% simulation gate by both (a) and (b). (a) Likelihood optimality: on the seed-20261025 simulated dataset and on three real training sets (first random outer fold: leaf D-glucose m = 5, kernel Linoleic acid m = 5, kernel Methionine m = 2; auxiliaries by the frozen selection rule) maximise the same REML likelihood with an independent optimiser (scipy L-BFGS-B over Cholesky factors of Sigma_g and Sigma_e; starts: EM solution perturbed by 20%, univariate-REML diagonal, identity); pass if the EM log-likelihood >= best optimiser log-likelihood - 1e-3 and the relative Frobenius difference of Sigma_g and Sigma_e <= 2%. (b) Monte-Carlo bias: 40 replicates (seeds 20261025 + r, r = 0..39; truth and generator of simulation_specification.json; first 1,000 kernel lines); pass if |mean relative bias| <= 10% for every entry of Sigma_g and Sigma_e; report empirical SD and RMSE per entry",
+    "reuse": "baseline, label-function and m = 0 gate results of the first run may be reused only if every input and script hash is identical; otherwise recompute",
+    "unchanged": "models, auxiliary rules (66 non-derived kernel compounds), primary families F11g/F11h, secondary analyses, optional MegaLMM"
+  },
+  "outputs": {
+    "T3": "maize_project/reports/step11_20261025/cross_cohort/rerun_A1",
+    "T4": "maize_project/reports/step11_20261025/multitrait/rerun_A1",
+    "rule": "first-run outputs stay untouched as the audit record"
+  }
+}

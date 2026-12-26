@@ -1,0 +1,11 @@
+dataset,partition,estimate,ci_low,ci_high,n_genes,statistic
+CUBIC_leaf,random,0.3815653391167686,0.3814805893536918,0.3818529420851208,24157,median gene expression h2 after within-gene outer-fold medians
+CUBIC_leaf,genetic,0.3828279972111282,0.3814352663648878,0.3839363998130243,24310,median gene expression h2 after within-gene outer-fold medians
+WiDiv,random,0.5282203162276567,0.5280324619528759,0.528448142941705,25007,median gene expression h2 after within-gene outer-fold medians
+WiDiv,genetic,0.5284520717875751,0.5270124806017574,0.5285507506876338,25156,median gene expression h2 after within-gene outer-fold medians
+Rice210,random,0.2004288738135252,0.2001612718168882,0.2185272967710683,24994,median gene expression h2 after within-gene outer-fold medians
+Rice210,genetic,0.2182743955648304,0.2007767811592324,0.2182743955648304,24994,median gene expression h2 after within-gene outer-fold medians
+Canola_RIPR,random,0.9570628880304968,0.9520757161305474,0.9570636648461818,62818,median gene expression h2 after within-gene outer-fold medians
+Canola_RIPR,genetic,0.9520757161305474,0.9520757161305472,0.95706131387042,63079,median gene expression h2 after within-gene outer-fold medians
+AMP_kernel,random,0.3311935441928271,0.3311935441928271,0.3317784401273194,24199,median gene expression h2 after within-gene outer-fold medians
+AMP_kernel,genetic,0.3398513701506946,0.3398513701506946,0.3542457377271226,24313,median gene expression h2 after within-gene outer-fold medians

@@ -1,0 +1,13 @@
+# Python packages of the pre-release test run (Linux, Python 3.12.16, clean venv built with pip; tests/README of the
+# release). The raw-data tools of cropmetacast.prepare are not Python packages: use environment.yml or the container.
+# The first development build was tested with Python 3.12.15 (Windows 11 x64); the second on Linux with Python 3.12.13, numpy 2.1.2,
+# scipy 1.15.3, pandas 2.3.0, threadpoolctl 3.7.0, jsonschema 4.26.0, openpyxl 3.1.5, pytest 9.2.0.
+numpy==2.1.2
+scipy==1.17.1
+pandas==3.1.0
+threadpoolctl==3.7.0
+jsonschema==4.26.0
+openpyxl==3.1.5
+scikit-learn==1.9.0
+joblib==1.6.0
+pytest==9.1.1

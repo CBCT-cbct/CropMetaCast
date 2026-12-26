@@ -1,0 +1,27 @@
+# Apptainer/Singularity image with CropMetaCast 1.0 (predict, train, prepare and its raw-data tools), built from
+# environment.yml (not built or tested in the release environment; see CHANGELOG).
+#   apptainer build cropmetacast.sif cropmetacast.def      (run from the repository root)
+#   apptainer run --bind $PWD cropmetacast.sif predict --species rice --genotype my.vcf.gz --out results/
+#   apptainer run --bind $PWD cropmetacast.sif prepare --species rice --genotype-input reads/ --out prepared/
+Bootstrap: docker
+From: mambaorg/micromamba:1.5.10
+
+%files
+    environment.yml /opt/environment.yml
+    . /opt/CropMetaCast
+
+%post
+    sed -i '/^  - pip:/,$d' /opt/environment.yml
+    micromamba install -y -p /opt/conda -f /opt/environment.yml
+    micromamba clean --all --yes
+    /opt/conda/bin/python -m pip install --no-deps --no-cache-dir /opt/CropMetaCast
+
+%environment
+    export PATH=/opt/conda/bin:$PATH
+    export CROPMETACAST_CACHE=${CROPMETACAST_CACHE:-$HOME/.cache/cropmetacast}
+
+%runscript
+    exec /opt/conda/bin/cropmetacast "$@"
+
+%test
+    /opt/conda/bin/cropmetacast prepare --check-tools

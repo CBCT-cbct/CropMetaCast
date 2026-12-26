@@ -1,0 +1,12 @@
+panel_a_item,dataset,held_out_lines,total_lines_or_models,source
+Held-out lines,HZAU leaf,105,524,S99 n_heldout_lines; S02 n_lines
+Held-out lines,HZAU grain,103,502,S99 n_heldout_lines; S02 n_lines
+Held-out lines,Rice210,42,210,S99 n_heldout_lines; S02 n_lines
+Held-out lines,Rice flag-leaf panel,100,271,S99 n_heldout_lines; S02 n_lines
+Held-out lines,Maize CUBIC leaf,78,390,S99 n_heldout_lines; S02 n_lines
+Held-out lines,Maize CUBIC kernel,265,1327,S99 n_heldout_lines; S02 n_lines
+Held-out lines,Canola IPK,95,477,S99 n_heldout_lines; S02 n_lines
+Outputs: CropMetaCast models,rice and canola models,,2528,"S61_model_counts deployment_source column (2,528 of 2,528 production models usable)"
+Outputs: CropMetaCast models,maize models with prediction intervals,,81,Supplementary Tables 11e and 11f (prediction_interval = yes; 81 maize models)
+Outputs: CropMetaCast models,Rice210 genotype-only fallback models with prediction intervals,,642,"PlantMPA v1.0 registry/model_index.csv (is_fallback, dataset Rice210, interval_q90 present)"
+Outputs: CropMetaCast models,total,,3251,"2,528 + 81 + 642 (PlantMPA v1.0 registry/model_index.csv: 3,274 models, 3,251 with interval_q90; the 23 maize T-only fallbacks have no interval)"

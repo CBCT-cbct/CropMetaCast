@@ -1,0 +1,163 @@
+{
+  "title": "step6 (2026-10-18): second independent cohort for T transfer, targeted training-line supplementation, hexose/sucrose ratio",
+  "fixed_at": "2026-10-18T19:36:32+08:00",
+  "user_request_zh": "(Regarding the step 5 recommendations: find a second independent population to repeat the transcriptome transfer; targeted supplementary testing of lines closely related to the target material; pre-specify the hexose/sucrose ratio as a new target) OK",
+  "shared_code": {
+    "step6_common.py": {
+      "path": "data/cubic/meta/step6/step6_common.py",
+      "sha256": "648a9c2f09d5cc486bdd9ced0b1e86ed80c1d35d2c35a285864ee3c43ab047d4"
+    },
+    "step5_common.py": {
+      "path": "data/cubic/meta/step5/step5_common.py",
+      "sha256": "b45a88c68d84926aee55981537136b00c2a1ab3a8b9af7596a57b6f70f12e300"
+    },
+    "protocol_step5.json": {
+      "sha256": "8d32d3f61bc0d3c2c65ad5f90f9b090a53f77a4d41e072dae7e4e937af372245"
+    },
+    "run_genotype_step4.py": {
+      "path": "maize_project/reports/step4_20261009/genotype/run_genotype_step4.py",
+      "sha256": "cc17c1ce525418548559704f0026fc95958929a390a553b7148f4eec9c1b30cd",
+      "use": "GE4/GE5 fitting via run_ext with r4.fold_data / r4.extended_fold replaced by r6.fold_data6 / functools.partial(r6.extended_fold6, ...); selection rules unchanged; files written with r6.save_preds6"
+    },
+    "run_baseline_step4.py": {
+      "path": "data/cubic/meta/step4/run_baseline_step4.py",
+      "sha256": "6812b63ec3be2fda01b0817c1f9dd28d0abb7f51fcb02da0b33c69e818685fe4",
+      "use": "ridge_full_T pipeline (frozen T preprocessing, FINE_ALPHAS, pooled inner-CV rule) with r6.fold_data6 labels"
+    },
+    "external_helpers": {
+      "path": "maize_project/reports/step5_20261010/external/scripts",
+      "note": "step-5 external track helpers (ext_common.py: load_model, t_part, g_parts, stack, metrics, verdict, reml_h2) and the aligned external data in data/cubic\\external\\external"
+    },
+    "freeze_checks": {
+      "step5_equal": true,
+      "ratio_linearity_maxdiff": 1.0913714376670214e-11,
+      "stack_maxdiff": 2.220446049250313e-16,
+      "cvr_equal": true,
+      "cdmean_greedy_equals_brute": true
+    }
+  },
+  "environment": {
+    "maize-ml": {
+      "scikit-learn": "1.9.0",
+      "scipy": "1.17.1",
+      "numpy": "2.1.2"
+    }
+  },
+  "inherited": [
+    "CUBIC 390 analysis lines, frozen random and genetic (Ward-25) 5x3 nested partitions",
+    "L1 labels (order spline on outer-training rows)",
+    "989 extended lines, grm_1379, frozen tau 0.6773",
+    "Ward-50 cluster-bootstrap weights B = 10,000",
+    "every CUBIC model keeps the genotype components; reference G+T model = step4 reduced stack (ridge_full_T + GE4_gblup_ext + GE5_rkhs_ext, NNLS)"
+  ],
+  "decision_rules": {
+    "CUBIC_contrasts": "improvement = Holm p < 0.05 AND dR2 >= 0.01 AND CI lower > 0; worse = CI upper < 0; else no clear change",
+    "external_transfer": "transfer = Holm p < 0.05 AND Pearson r >= 0.10 AND CI lower > 0 (line bootstrap B = 2,000; one-sided permutation p, 10,000 permutations); negative = CI upper < 0; else no clear transfer"
+  },
+  "seed": 20261018,
+  "threads": {
+    "second_cohort": 4,
+    "targeted": 6,
+    "ratio": 6
+  },
+  "output_root": "maize_project/reports/step6_20261018",
+  "downloads": {
+    "preferred": "data/cubic/external/step6",
+    "fallback": "data/cubic/external/step6",
+    "status_at_freeze": "external drive not writable; r6.download_dir() returns the E: fallback; report it",
+    "limits": "stop and report an estimate before any single source exceeds 20 GB or 6 h; request network access for blocked domains and wait for the user's decision; never substitute simulated data for unavailable real data",
+    "server": "do not use the SSH server (user decision 2026-10-13)"
+  },
+  "required_outputs_per_track": [
+    "Chinese results_summary.md (list all deviations at the beginning)",
+    "metrics_all.csv",
+    "contrasts.csv (includes family_test, p_holm, verdict)",
+    "preds/ (standard format)",
+    "Figures (png + pdf, figure-style convention)",
+    "summary.json"
+  ],
+  "tracks": {
+    "F_second_cohort": {
+      "folder": "second_cohort",
+      "question": "Does the CUBIC-trained transcriptome component transfer to a second independent maize population (after WiDiv)?",
+      "search_tiers": {
+        "tier1": "same planting: leaf RNA-seq and leaf glucose/fructose (malate, sucrose) measured on the same plants or plots, >= 100 lines, per-line data public",
+        "tier2": "same lines, different plantings: leaf RNA-seq and leaf sugars from separate experiments with >= 100 overlapping lines (genetic-value transfer; label as such)",
+        "tier3": "raw reads only: public FASTQ that must be re-quantified to the 39,756 B73 v5 transcripts; estimate data volume and time; re-quantification would run outside the sandbox with the project kallisto workflow (user-run script) and needs the user's go-ahead"
+      },
+      "exclude": "CUBIC lines/plantings; WiDiv (already used in step5); the 27 step5 candidates C01-C27 unless new per-line data are found (re-check C16 Kremling 2018 282-panel leaf RNA-seq for a tier-2 sugar dataset)",
+      "models": "frozen step4 deployable components (final_models_step4.zip): T component (ridge_full_T) and, when genotypes are available, the G part and the G+T stack",
+      "targets": {
+        "primary": [
+          "D-glucose",
+          "Fructose"
+        ],
+        "secondary": [
+          "D-malic acid"
+        ],
+        "exploratory": [
+          "Sucrose",
+          "hexose/sucrose ratios"
+        ]
+      },
+      "primary_family": "F_primary: T component x glucose, fructose for each usable cohort (Holm within the family)",
+      "sensitivity": "partial correlation on available technical covariates (batch, flowcell, sampling order); T standardised with external vs CUBIC statistics"
+    },
+    "S_targeted": {
+      "folder": "targeted",
+      "question": "If genotypes of the target material are known, how much does choosing which extra lines to genotype + phenotype (GC-MS) improve G+T accuracy compared with choosing at random?",
+      "design": "genetic scheme (primary): in each outer fold the outer-test lines are the target material, the a390 outer-training lines are the base training set and all 989 extra lines form the candidate pool (no tau filter: r6.extended_fold6(tau=np.inf, extras_subset=selected positions)); selection uses genotypes only (label-free)",
+      "strategies": {
+        "random": "5 seeded repeats (seed = SEED + 1000*fold + 100*budget_rank + repeat)",
+        "maxrel": "top-m by maximum GRM relationship to any target line",
+        "meanrel": "top-m by mean relationship to the target set",
+        "cdmean": "greedy CDmean, lambda = 1 (r6.select_cdmean)"
+      },
+      "budgets": [
+        50,
+        100,
+        200,
+        400
+      ],
+      "references": "m = 0 (a390 only) and m = 989 (all extras, tau = inf) from the same refits",
+      "models": "GE4_gblup_ext and GE5_rkhs_ext refitted with run_ext rules on the selected training rows; NNLS stack with ridge_full_T (r6.stack_any6) -> Sel_<strategy>_m<budget>[_r<repeat>]",
+      "targets": {
+        "primary": [
+          "D-glucose",
+          "Fructose",
+          "D-malic acid"
+        ],
+        "exploratory": [
+          "Trans-Aconitic acid",
+          "Sucrose"
+        ]
+      },
+      "primary_family": "S_primary (9 tests): at m = 200, genetic scheme, maxrel / meanrel / cdmean vs random for the 3 primary metabolites; statistic dR2 = R2(strategy) - mean R2(5 random repeats) via r6.contrast_vs_repeats",
+      "secondary": "other budgets; random scheme; lines saved = smallest budget at which a targeted strategy reaches the random-selection R2 at m = 400 (interpolated, descriptive)",
+      "tool": "select_training_lines.py: input target and candidate genotypes on the CUBIC 90,256-marker grid (0/1/2), optional existing training set (default CUBIC 1,379), budget and method; VanRaden GRM with CUBIC 1,379 allele frequencies; output a ranked CSV; verified to reproduce the simulation selections on a CUBIC example"
+    },
+    "R_ratio": {
+      "folder": "ratio",
+      "question": "Can the hexose/sucrose ratio (step5 SNP h2 0.56-0.62, order-independent) be predicted, better than by combining single-sugar predictions, and does it transfer to external cohorts?",
+      "post_hoc_note": "the ratio targets were chosen after seeing their h2 in step5 (post hoc target selection); the analyses below are fixed before any ratio model is fitted",
+      "targets": {
+        "primary": [
+          "log2(Glc/Suc)",
+          "log2(Fru/Suc)"
+        ],
+        "secondary": [
+          "log2(Hex/Suc)"
+        ]
+      },
+      "labels": "r6.fold_data6 / r6.extended_fold6 (L1 = order-spline residual on outer-training rows; linear, so L1(ratio) = L1(numerator) - L1(sucrose), checked)",
+      "models": "Ratio_T = ridge_full_T pipeline; Ratio_GE4 / Ratio_GE5 = GE4/GE5 ext with frozen tau; Ratio_GT = NNLS(Ratio_T, Ratio_GE4, Ratio_GE5) via r6.stack_any6",
+      "comparator": "Derived_GT = step5 panel_GT prediction of the numerator sugar minus panel_GT prediction of sucrose (reports/step5_20261010/panel/preds/panel_GT__<sugar>__<scheme>__L1.csv), on identical rows",
+      "primary_families": {
+        "R_primary": "Ratio_GT vs Derived_GT for the 2 primary ratios x 2 schemes (4 tests)",
+        "R_external": "deployable Ratio_GT (refit on all CUBIC data, standard T) applied to WiDiv (G+T stack) and to AMP seedling leaf (G part only) for the 2 primary ratios (4 tests); external_transfer rule"
+      },
+      "secondary": "Ratio_GT vs ridge_full_T-only ratio model; T5 sensitivity (r5.t5_hook on T); R2 of ratios vs single sugars; WiDiv T component alone; ST001947 Fru/Suc (no glucose there)",
+      "deployment": "final_models_step6_ratio.zip with predict script; reload check (max abs difference vs in-memory predictions)"
+    }
+  }
+}

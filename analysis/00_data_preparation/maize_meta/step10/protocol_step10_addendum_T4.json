@@ -1,0 +1,22 @@
+{
+  "id": "protocol_step10_addendum_T4",
+  "parent_protocol_sha256": "da894afb6e1c0e18f3aa915853d08b93dedbf3658025ed13faaa6c67266a932c",
+  "fixed_at": "2026-10-24T18:42:45",
+  "status": "frozen before task 4 starts; based on column names only (no AMP model fitted, no AMP target values inspected); replaces tasks.T4_AMP_kernel.target_mapping; all other task-4 rules unchanged",
+  "reason": "the frozen source priority would map CUBIC free (GC-MS) amino acids to AMP total hydrolysed amino acids. Column names show that AMP has free amino acids by LC-MS (183-known-metabolite table: L_Lysine, L_Methionine and 14 others; no Ala or Gly), free linoleic acid only among free fatty acids, oil fatty-acid composition (P-012 #Oil_*), and no sucrose or raffinose",
+  "target_mapping": {
+    "Lysine": "free L_Lysine (P-012 183 known metabolites, environments E1-E3)",
+    "Methionine": "free L_Methionine (same table)",
+    "AA_index": "mean of training-z-scored free amino acids available among the 18 (expected 16: Arg, Asn, Asp, Glu, His, Ile, Leu, Lys, Met, Phe, Pro, Ser, Thr, Trp, Tyr, Val); report the set used",
+    "Oleic acid": "oil composition #Oil_C18_1P (percent of total fatty acids; esterified pool)",
+    "Linoleic acid": "oil composition #Oil_C18_2P",
+    "Palmitic acid": "oil composition #Oil_C16_0P",
+    "log2(Oleic/Linoleic)": "log2(#Oil_C18_1P) - log2(#Oil_C18_2P)",
+    "Sucrose": "not measured in AMP -> dropped (declared)",
+    "Raffinose": "not measured in AMP -> dropped (declared)"
+  },
+  "environment_rule": "LC-MS values per environment: log2 when all values > 0 (else raw), centred within each environment, then averaged over the environments available per line; record the number of environments per line",
+  "labels": "fatty-acid targets are reported as 'oil composition (esterified pool)' and never compared one-to-one with CUBIC free fatty acids; amino-acid targets are pool-matched (free) with CUBIC",
+  "family": "F4_AMP_GT_vs_G = GT - G for the 7 mapped targets x 2 schemes = 14 tests (Holm); the drop rule (< 200 lines with T + G + M) still applies",
+  "secondary": "total hydrolysed amino acids (#AA_Lys, #AA_Met, AA_index from #AA_*), absolute oil fatty acids (#Oil_C16_0, #Oil_C18_1, #Oil_C18_2), total oil (#Oil_OIL) and free Linoleic_acid (LC-MS), BH"
+}

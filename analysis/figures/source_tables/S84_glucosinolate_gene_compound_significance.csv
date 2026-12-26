@@ -1,0 +1,43 @@
+gene_symbol,Progoitrin,Glucoraphanin,Glucoraphenin,Glucoputranjivin,Gluconapoleiferin,Glucoalyssin,Gluconapin,Glucobrassicanapin,Glucoerucin,Gluconasturtin,4-Hydroxybrassicin,Glucobrassicin,4-Methoxyglucobrassicin,Neoglucobrassicin
+AOP2,False,False,False,False,False,False,False,False,False,,,,,
+AOP3,False,False,False,False,False,False,False,False,False,,,,,
+BAT5,False,False,False,False,False,False,False,False,False,,,,,
+BCAT4,False,False,False,False,False,False,False,False,False,,,,,
+CYP79F1,True,False,True,False,False,False,True,False,False,,,,,
+CYP79F2,True,False,True,False,False,False,True,False,False,,,,,
+CYP83A1,False,False,False,False,False,False,False,False,False,,,,,
+FMO GS-OX1,False,False,False,True,False,False,False,False,False,,,,,
+FMO GS-OX2,False,False,False,False,False,False,False,False,False,,,,,
+FMO GS-OX3,False,False,False,True,False,False,False,False,False,,,,,
+FMO GS-OX4,False,False,False,False,False,False,False,False,False,,,,,
+FMO GS-OX5,False,False,False,False,False,False,False,False,False,,,,,
+GS-OH,False,False,False,False,False,False,False,False,False,,,,,
+IPMDH1,True,False,True,False,False,False,False,False,False,,,,,
+IPMI LSU1,False,False,False,False,False,True,False,False,False,,,,,
+IPMI SSU2,False,False,False,False,False,False,True,False,False,,,,,
+MAM1,False,False,True,False,False,False,False,False,False,,,,,
+MAM3,False,False,False,False,True,True,False,False,False,,,,,
+MYB28,False,False,False,False,False,False,False,False,False,,,,,
+MYB29,False,False,False,False,False,False,False,False,False,,,,,
+MYB76,False,False,True,False,False,False,False,False,False,,,,,
+GGP1,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+GSTF10,True,False,True,False,False,False,False,False,False,False,True,True,False,False
+GSTF11,False,False,False,False,False,False,True,False,False,True,False,True,False,False
+GSTF9,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+GSTU20,False,False,False,False,False,False,False,False,False,True,False,True,False,False
+SOT16,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+SOT17,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+SOT18,False,False,True,False,False,False,False,False,False,False,False,False,False,False
+SUR1,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+UGT74B1,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+UGT74C1,False,False,True,False,False,False,False,False,False,False,False,False,False,False
+CYP79B2,,,,,,,,,,,False,True,False,False
+CYP79B3,,,,,,,,,,,True,True,False,False
+CYP81F1,,,,,,,,,,,False,False,False,False
+CYP81F3,,,,,,,,,,,False,True,False,True
+CYP81F4,,,,,,,,,,,False,False,False,False
+CYP83B1,,,,,,,,,,,False,False,False,False
+IGMT1,,,,,,,,,,,False,False,False,False
+IGMT2,,,,,,,,,,,False,False,False,False
+MYB34,,,,,,,,,,,False,True,False,False
+MYB51,,,,,,,,,,,False,False,False,False

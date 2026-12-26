@@ -1,0 +1,29 @@
+dataset,model,rank,metabolite_id,metabolite,r,R2
+Rice210,"production, random (2 repeats)",1,m0723-L,Tricin O-malonylhexoside,0.9579,0.9131
+Rice210,"production, random (2 repeats)",2,m0681-L,Chrysoeriol O-malonylhexoside,0.9469,0.8931
+Rice210,"production, random (2 repeats)",3,m0760-L,Chrysoeriol O-rutinoside,0.9383,0.8791
+Rice210,"production, random (2 repeats)",4,m0874-L,C-pentosyl-apigenin  O-rutinoside,0.9371,0.8683999999999999
+IPK_canola,"production, random (2 repeats pooled)",1,Lysine,Lysine,0.7881,0.6211
+IPK_canola,"production, random (2 repeats pooled)",2,Putrescine,Putrescine,0.7881,0.621
+IPK_canola,"production, random (2 repeats pooled)",3,Glycine,Glycine,0.7811,0.6097
+IPK_canola,"production, random (2 repeats pooled)",4,Proline,Proline,0.7596000000000001,0.5766
+RIPR_leaf,"production, random (2 repeats pooled)",1,Gluconapoleiferin,Gluconapoleiferin,0.5747,0.3303
+RIPR_leaf,"production, random (2 repeats pooled)",2,Glucobrassicanapin,Glucobrassicanapin,0.5656,0.3191
+RIPR_leaf,"production, random (2 repeats pooled)",3,Neoglucobrassicin,Neoglucobrassicin,0.5598,0.3102
+RIPR_leaf,"production, random (2 repeats pooled)",4,4-Methoxyglucobrassicin,4-Methoxyglucobrassicin,0.4814,0.2274
+CUBIC_leaf,"LIN-GT, random (atlas)",1,M00047,Malic acid,0.6778,0.4591
+CUBIC_leaf,"LIN-GT, random (atlas)",2,M00020,Ethanolamine,0.6676,0.4456
+CUBIC_leaf,"LIN-GT, random (atlas)",3,M00035,Glycine,0.6634,0.4385
+CUBIC_leaf,"LIN-GT, random (atlas)",4,M00022,Fumaric acid,0.6456,0.4144
+CUBIC_kernel,"LIN-G, random (atlas)",1,M00024,Galactinol,0.6589,0.4342
+CUBIC_kernel,"LIN-G, random (atlas)",2,M00018,Citric acid,0.6363,0.4049
+CUBIC_kernel,"LIN-G, random (atlas)",3,M00034,Glycerol3-phosphate,0.6274,0.3936
+CUBIC_kernel,"LIN-G, random (atlas)",4,M00069,Raffinose,0.6167,0.3803
+WiDiv,"LIN-GT, random (atlas)",1,M00015,Fructose,0.2863,0.08169999999999999
+WiDiv,"LIN-GT, random (atlas)",2,M00026,Raffinose,0.2856,0.08160000000000001
+WiDiv,"LIN-GT, random (atlas)",3,M00012,Shikimic acid,0.28,0.07820000000000001
+WiDiv,"LIN-GT, random (atlas)",4,M00016,D-glucose,0.2634,0.06759999999999999
+AMP_kernel,"LIN-GT, random (atlas)",1,M00025,Arachidic acid (absolute oil),0.778,0.6028
+AMP_kernel,"LIN-GT, random (atlas)",2,M00022,Oleic acid (absolute oil),0.7658,0.5786
+AMP_kernel,"LIN-GT, random (atlas)",3,M00023,Linoleic acid (absolute oil),0.7385,0.5399
+AMP_kernel,"LIN-GT, random (atlas)",4,M00019,Palmitic acid (absolute oil),0.7147,0.509

@@ -1,0 +1,7 @@
+dataset,group,n,median_TR_minus_TG,lo,hi,source
+Rice210,flavonoids,129,-0.146,-0.207,-0.108,main table M84 (r)
+Rice210,lipids,13,0.328,,,main table M84 (r)
+Rice210,amino acids,21,0.136,,,main table M84 (r)
+IPK,primary,51,0.101,,,main table M83 (r)
+IPK,specialised,7,-0.136,,,main table M83 (r)
+IPK,primary minus specialised,58,0.237,0.081,0.461,main table M83 (r)

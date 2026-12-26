@@ -1,0 +1,8 @@
+dataset,estimator,N_lines,n_expressed_genes,median_expression_h2,expression_h2_q25,expression_h2_q75,share_genes_h2_gt_0p9,median_expression_h2_pc5
+CUBIC leaf,"REML, intercept-only GBLUP on dataset K; all lines; expression only; log10 delta grid -5..5 step 0.02",390,23964,0.392532,0.197219,0.640252,0.0678517776664997,0.381607
+WiDiv,"REML, intercept-only GBLUP on dataset K; all lines; expression only; log10 delta grid -5..5 step 0.02",653,24819,0.522627,0.364901,0.705463,0.0579797735605785,0.534103
+IPK,"REML, intercept-only GBLUP on dataset K; all lines; expression only; log10 delta grid -5..5 step 0.02",477,19479,0.27211,0.110153,0.472787,0.000154012012937,0.300317
+Rice210,"REML, intercept-only GBLUP on dataset K; all lines; expression only; log10 delta grid -5..5 step 0.02",210,24994,0.207465,0.106867,0.343103,0.0256461550772185,0.223017
+RIPR,"REML, intercept-only GBLUP on dataset K; all lines; expression only; log10 delta grid -5..5 step 0.02",288,62382,0.980371,0.805984,0.99999,0.6402968805104037,0.990065
+AMP,"REML, intercept-only GBLUP on dataset K; all lines; expression only; log10 delta grid -5..5 step 0.02",293,24958,0.342218,0.178227,0.532318,0.0202339931084221,0.363242
+Sweet corn,"REML, intercept-only GBLUP on dataset K; all lines; expression only; log10 delta grid -5..5 step 0.02",253,21311,0.54494,0.396894,0.714445,0.0654122284266341,0.556334

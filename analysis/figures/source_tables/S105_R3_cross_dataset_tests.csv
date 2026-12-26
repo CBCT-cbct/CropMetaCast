@@ -1,0 +1,29 @@
+test,predictor,n_datasets,statistic,estimate,p_two_sided_exact,p_one_sided_negative,p_one_sided_positive,note
+Spearman rank correlation with median gain,median expression h2 (all expressed genes),7,rho,-0.4285714285714286,0.3535714285714286,0.1767857142857143,0.8488095238095238,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,median h2 of top-50 signal genes,7,rho,-0.6785714285714287,0.1095238095238095,0.0547619047619047,0.955952380952381,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,median h2 of the T prediction,7,rho,-0.25,0.5948412698412698,0.2974206349206349,0.7220238095238095,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,median share of T information not in G,7,rho,0.9642857142857144,0.0027777777777777,0.9998015873015872,0.0013888888888888,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,tissue-stage match (0/1),7,rho,0.6324555320336759,0.1904761904761904,0.9523809523809524,0.0952380952380952,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,same samples (0/1),7,rho,0.7216878364870323,0.1142857142857142,0.9714285714285714,0.0571428571428571,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,combined score: match x (1 - expression h2),7,rho,0.7567874686642696,0.0571428571428571,0.9746031746031746,0.0285714285714285,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,combined score: match x (1 - h2 of top-50 signal genes),7,rho,0.8288624656799143,0.0301587301587301,0.9873015873015872,0.015079365079365,"exact: all 5,040 permutations of the 7 dataset gains"
+Spearman rank correlation with median gain,median metabolite SNP h2 (competing explanation),7,rho,-0.8928571428571429,0.0123015873015873,0.0061507936507936,0.996626984126984,"exact: all 5,040 permutations; added after seeing Table 1"
+Spearman rank correlation with median gain,combined: match x (1 - metabolite h2),7,rho,0.8648999641877367,0.0166666666666666,0.9924603174603176,0.0083333333333333,"exact: all 5,040 permutations; added after seeing Table 1"
+"Spearman, tissue-stage matched datasets only",median expression h2 (all expressed genes),5,rho,-0.4999999999999999,0.45,0.225,0.825,exact: all 120 permutations
+"Spearman, tissue-stage matched datasets only",median h2 of top-50 signal genes,5,rho,-0.7,0.2333333333333333,0.1166666666666666,0.9333333333333332,exact: all 120 permutations
+"Spearman, tissue-stage matched datasets only",median h2 of the T prediction,5,rho,-0.6,0.35,0.175,0.8833333333333333,exact: all 120 permutations
+OLS gain ~ match + expression h2,match,7,coefficient,0.0799723875018758,0.0728174603174603,0.9456349206349206,0.054563492063492,exact permutation of gains over datasets
+OLS gain ~ match + expression h2,expression h2,7,coefficient,-0.1373671363741459,0.1123015873015873,0.065079365079365,0.9351190476190476,exact permutation of gains over datasets
+OLS gain ~ match + expression h2,model R2,7,R2,0.8204117284732434,,,,
+OLS gain ~ match + h2 of top-50 signal genes,match,7,coefficient,0.0716947143982792,0.2174603174603174,0.8694444444444445,0.1307539682539682,exact permutation of gains over datasets
+OLS gain ~ match + h2 of top-50 signal genes,h2 of top-50 signal genes,7,coefficient,-0.189810581514652,0.0662698412698412,0.040079365079365,0.9601190476190476,exact permutation of gains over datasets
+OLS gain ~ match + h2 of top-50 signal genes,model R2,7,R2,0.8689384720122487,,,,
+Leave-one-dataset-out Spearman,combined score match x (1 - expression h2); left out CUBIC leaf,6,rho,0.7247137945655605,,,,
+Leave-one-dataset-out Spearman,combined score match x (1 - expression h2); left out WiDiv,6,rho,0.8406680016960503,,,,
+Leave-one-dataset-out Spearman,combined score match x (1 - expression h2); left out IPK,6,rho,0.7247137945655605,,,,
+Leave-one-dataset-out Spearman,combined score match x (1 - expression h2); left out Rice210,6,rho,0.8406680016960503,,,,
+Leave-one-dataset-out Spearman,combined score match x (1 - expression h2); left out RIPR,6,rho,0.6957252427829382,,,,
+Leave-one-dataset-out Spearman,combined score match x (1 - expression h2); left out AMP,6,rho,0.6571428571428573,,,,
+Leave-one-dataset-out Spearman,combined score match x (1 - expression h2); left out Sweet corn,6,rho,0.7142857142857143,,,,
+Resolution limit,smallest two-sided exact p for a rank correlation with 7 datasets,7,p_min,0.0003968253968253,,,,perfect ranking
+Resolution limit,smallest one-sided exact p for a 0/1 predictor with 2 of 7 mismatched,7,p_min,0.0476190476190476,,,,"1 / C(7,2)"

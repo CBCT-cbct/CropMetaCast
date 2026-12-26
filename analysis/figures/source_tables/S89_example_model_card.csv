@@ -1,0 +1,28 @@
+key,field,value,card_field,card_text
+release,Release,v1.0,"card_version (major.minor, written v<major>.<minor>)",1.0.0
+card_id,Card id,Rice210_M00001,id,
+species,Species,Oryza sativa,species,
+population,Population,210 recombinant inbred lines of Zhenshan 97 × Minghui 63,"population (first sentence after the population code; ""of the cross"" written ""of"", ""x"" written ""×"")","Rice210 (rice, Oryza sativa): 210 recombinant inbred lines of the cross Zhenshan 97 x Minghui 63. Genotypes: 1,619 parental bins from low-coverage resequencing (Xie et al. 2010), specific to this cross; flag-leaf transcriptome on the Affymetrix Rice Genome Array (GPL2025, 24,994 probe sets)."
+tissue,Tissue,flag-leaf,tissue_label,
+target,Target,M00001 (L-alanine),"target, with metabolite_name of registry/model_index.csv in brackets (name_source: SD1 5a (compound); first letter of the name in lower case)",M00001 | L-Alanine
+input_layers,Input layers,"genotype (G), transcriptome (T)",input_layers,"[""G"", ""T""]"
+model,Model,Linear G+T model (LIN-GT),model_label (text before the bracket) and selected_family,Linear G+T model (stack of GBLUP and transcriptome ridge regression; LIN-GT)
+R2_random,"R2, random folds (mean of 2 repeats)",0.0833587717253623,cv_metrics.random.R2,
+R2_random_repeat_low,"R2, random folds: lower repeat",0.0419999306842148,cv_metrics.random.R2_lo (lower of the two random 5-fold repeats; not a confidence limit),
+R2_random_repeat_high,"R2, random folds: higher repeat",0.1247176127665099,cv_metrics.random.R2_hi (higher of the two random 5-fold repeats; not a confidence limit),
+r_random,"r, random folds (mean of 2 repeats)",0.2973153311489561,cv_metrics.random.r,
+R2_genetic,"R2, relatedness-based folds (one run)",0.0256669627113886,cv_metrics.genetic.R2,
+r_genetic,"r, relatedness-based folds",0.1959144596296504,cv_metrics.genetic.r,
+interval_level,Prediction interval level,0.9,conformal.level,
+interval_halfwidth,Interval half-width (units of the training values),0.5993204804851321,conformal.q90,"log2 relative LC-MS signal, on the scale of the training values (relative level, not an absolute concentration)"
+interval_coverage,Interval coverage in cross-validation,0.8989285714285714,conformal.coverage,
+interval_n,Cross-validation residuals (n),420,conformal.n,
+coverage_refuse_below,Feature coverage: refuse below,0.9,applicability_thresholds.G_coverage_refuse_below,
+coverage_warn_below,Feature coverage: warn below,0.98,applicability_thresholds.G_coverage_warn_below,
+T_coverage_refuse_below,T coverage: refuse below,0.9,applicability_thresholds.T_coverage_refuse_below,
+T_coverage_warn_below,T coverage: warn below,0.98,applicability_thresholds.T_coverage_warn_below,
+relatedness_percentile,Relatedness check: leave-one-out percentile,5,applicability_thresholds.relatedness_loo_percentile,
+relatedness_threshold,Relatedness check: threshold (r),0.2759329189509471,applicability_thresholds.relatedness_threshold,
+no_predictive_signal,No predictive ability,0,no_predictive_signal,
+lines_usable,Lines it can be used for,progeny of Zhenshan 97 × Minghui 63,"limitations[0] (""Which lines: ...""; ""progeny of the cross A x B"" written ""progeny of A × B"")","Which lines: recombinant inbred lines or other progeny of the cross Zhenshan 97 x Minghui 63, the parents of the training population. Genotypes must be the 1,619 parental bins of this cross, which cannot be derived for other varieties. The tool checks every line and warns when its largest genomic relationship to the training lines is below the 5th percentile of the training lines' own values (leave-one-out). The flag-leaf transcriptome of the training lines (Affymetrix array, 2008) cannot be reproduced for new lines; for new lines use the genotype-only models (cropmetacast predict --species rice does this automatically)."
+external_validation,External validation,not validated in an independent population,"external_validation (text before the semicolon, first letter in lower case)",Not validated in an independent population; see limitations for the lines the model can be used for and the evidence from the article.

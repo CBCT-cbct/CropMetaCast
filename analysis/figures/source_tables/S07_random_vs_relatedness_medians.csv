@@ -1,0 +1,13 @@
+dataset,model,split,median_r,r_q25,r_q75,n_targets
+CUBIC leaf (maize),linear G,random,0.344,0.194,0.4704,66
+CUBIC leaf (maize),linear G,relatedness,0.2159,0.1166,0.3079,66
+Rice210,production model,random,0.5586,0.3406,0.7014,683
+Rice210,production model,relatedness,0.5337,0.3355,0.6793,683
+HZAU_leaf,production model,random,0.4238,0.2559,0.6326000000000001,840
+HZAU_leaf,production model,relatedness,0.3234,0.1585,0.5679,840
+HZAU_grain,production model,random,0.3665,0.2355,0.484,837
+HZAU_grain,production model,relatedness,0.253,0.1285,0.37,837
+IPK (canola),production model,random,0.4761,0.2968,0.6012999999999999,154
+IPK (canola),production model,relatedness,0.3172,0.2072,0.511,154
+RIPR leaf (canola),production model,random,0.3275,0.2046,0.4726,14
+RIPR leaf (canola),production model,relatedness,0.08500000000000001,0.01,0.168,14

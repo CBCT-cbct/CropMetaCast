@@ -1,0 +1,4 @@
+population,statistic,n,estimate,ci_lo,ci_hi
+Flagleaf_WW,pooled_coverage_over_metabolites_x_lines,89,0.910112359551,0.902359550562,0.917752808989
+Flagleaf_WL,pooled_coverage_over_metabolites_x_lines,89,0.912696629213,0.9059550561800001,0.919103932584
+Flagleaf_WLminusWW,pooled_coverage_over_metabolites_x_lines,89,0.902471910112,0.894603932584,0.910224719101

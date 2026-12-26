@@ -1,0 +1,10 @@
+dataset,species,population,tissue,lines,G features,T features (before filtering),metabolite features,named features,layers,note
+CUBIC leaf,maize (Zea mays),"CUBIC multi-parent population, progenies of 24 founders",leaf,390,"90,256","39,756",66,66,G+T+M,T and M from the same leaf samples
+CUBIC kernel,maize (Zea mays),"CUBIC multi-parent population, progenies of 24 founders",kernel,1327,"90,256",none,66,66,G+M,no transcriptome
+WiDiv,maize (Zea mays),Wisconsin Diversity panel,leaf,653,"100,253","39,756",26,26,G+T+M,T and M from the same plants on the same day
+AMP kernel,maize (Zea mays),AMP association panel,kernel,293,"38,491","39,625",215,215,G+T+M,"† T from kernels 5 days after pollination, M from mature kernels (different stages)"
+Rice210,rice (Oryza sativa),Zhenshan 97 x Minghui 63 recombinant inbred lines,flag leaf,210,"1,619 recombination bins","24,994 probe sets",683,304,G+T+M,† T (2008) and M (2009) measured in flag leaves of the same lines in different years
+HZAU leaf,rice (Oryza sativa),HZAU diverse accessions,leaf,524,"63,582",none,840,278,G+M,no transcriptome
+HZAU grain,rice (Oryza sativa),HZAU diverse accessions,grain,502,"63,582",none,837,309,G+M,no transcriptome
+IPK,canola (Brassica napus),IPK Brassica napus lines,shoot,477,"12,546","19,479",154,64,G+T+M,T and M from the same shoot samples
+RIPR,canola (Brassica napus),RIPR Brassica napus accessions,leaf,288,"353,955","116,098",14,14,G+T+M,"‡ G called from the same leaf RNA-seq reads as T, so G and T are not independent"

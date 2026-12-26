@@ -1,0 +1,96 @@
+{
+  "title": "step7: biological interpretation - ratio GWAS (G7) and gene-level interpretation of the transcriptome models (T7)",
+  "fixed_at": "2026-10-21T18:42:26",
+  "user_request_zh": "Do directions 1 and 2 first, I'll do the wet-lab experiments later (Direction 1: gene-level interpretation; Direction 2: ratio GWAS + expression matching)",
+  "positioning": {
+    "prior_work_to_distinguish": [
+      "CUBIC data paper (Jin, Yan et al. 2026 Nat Genet): single-metabolite mQTL and eQTL with EMMAX, eQTL-mQTL colocalization",
+      "WiDiv leaf metabolite paper (BMC Genomics 2025, 660 genotypes): TWAS and random-forest gene prioritisation in WiDiv alone",
+      "AMP leaf metabolite GWAS (Wen et al. 2018)"
+    ],
+    "our_new_questions": [
+      "do hexose/sucrose ratios (SNP h2 0.56-0.62) reveal loci that the single sugars do not (p-gain)?",
+      "which genes and co-expression modules carry the predictive information of the CUBIC transcriptome models, robust to technical axes?",
+      "are the gene-level associations replicated in an independent population (WiDiv)?",
+      "do known sugar metabolism / transport genes rank higher than matched random genes?"
+    ]
+  },
+  "seed": 20261021,
+  "threads": 6,
+  "memory_limit_gb": 3,
+  "inputs": {
+    "genotypes": "data/cubic/geno/cubic_grid20kb.npz (1,428 ids incl. the 1,379 CUBIC lines; 90,256 markers 0/1/2, no missing, all MAF >= 0.05; positions on B73 AGPv3.25)",
+    "metabolites": "r5.metabolome1379() (1,379 x 85, log2); names Glucose, Fructose, Sucrose, Malic acid, Aconitic acid",
+    "injection_order": "the order variable used by the frozen L1 label code (r4/r5 label functions)",
+    "transcriptome_cubic": "frozen step4 T preprocessing (shared_T_training.npz: X, keep, mean, scale, gene_names) and r5.t5_hook (flowcell + sample order removed)",
+    "widiv": "WiDiv 653 lines: expression on the same 39,756 transcripts, metabolites and technical covariates as used in rounds 1-5; genotypes data/cubic\\external\\external\\aligned\\widiv653_on_cubic_grid.npz",
+    "annotation": [
+      "data/cubic/external/pretrain/annotation/Zm-B73-REFERENCE-NAM-5.0_Zm00001eb.1.gff3.gz",
+      "maize_project/data/dl_graph/gene_go_membership.tsv.gz (v5 gene -> GO)",
+      "data/cubic/external/pretrain/annotation/B73v4_to_B73v5.tsv",
+      "chains: data/cubic\\external\\external\\chain\\AGPv3_to_B73_RefGen_v4.chain.gz and B73_RefGen_v4_to_Zm-B73-REFERENCE-NAM-5.0.chain.gz",
+      "KEGG zma pathways (download in the setup task; record version/date)"
+    ]
+  },
+  "targets": {
+    "primary": [
+      "log2(Glc/Suc)",
+      "log2(Fru/Suc)"
+    ],
+    "secondary": [
+      "D-glucose",
+      "Fructose",
+      "Sucrose",
+      "log2(Hex/Suc)",
+      "D-malic acid"
+    ],
+    "ratio_definition": "r6.RATIOS (log2 numerator - log2 sucrose on the raw log2 scale; Hex = log2(2^Glc + 2^Fru))"
+  },
+  "phenotype": {
+    "L1_all": "order-adjusted phenotype: same order-spline specification as the frozen L1 label (knots, basis, ridge rule) but fitted once on all 1,379 lines (no CV); for the 390-line analyses use the same L1_all values restricted to the 390 lines",
+    "gate": "L1_all of each ratio = L1_all(numerator) - L1_all(sucrose) to <= 1e-8 (linearity, as in step6)"
+  },
+  "G7_gwas": {
+    "model": "linear mixed model, P3D/EMMAX-style: variance components by REML once per target per LOCO kinship; Wald test of each marker by GLS; LOCO VanRaden GRM from the 1,379 lines excluding the tested chromosome",
+    "covariates": "intercept only (primary); sensitivity: + top 3 genotype PCs",
+    "threshold": "genome-wide 0.05 / M_eff, suggestive 1 / M_eff; M_eff by simpleM (Gao et al. 2008, 99.5% variance) per chromosome summed; also report 0.05 / 90,256 (Bonferroni)",
+    "calibration": "QQ plot and genomic-control lambda per target; flag lambda > 1.10",
+    "loci": "index markers p < genome-wide threshold; clump markers with r2 >= 0.2 within +-2 Mb and p < suggestive; locus interval = span of clumped markers +- 20 kb; merge overlapping intervals; lift interval ends to B73 v5 via the two chains (report failures); candidate genes = v5 genes overlapping the lifted interval",
+    "p_gain": "for each lead marker of a ratio locus: p_gain = min(p_numerator, p_sucrose) / p_ratio (L1_all phenotypes, same model); critical value B/(2*alpha) with B = 2 primary ratios and alpha = 0.05 (= 20), per Petersen et al. 2012 BMC Bioinformatics 13:120 - verify the formula from the paper and record",
+    "comparison_published": "overlap (interval overlap or lead within 1 Mb) with published CUBIC mQTL for glucose, fructose, sucrose, malic acid (Jin et al. 2026 supplementary data) and AMP leaf sugar loci (Wen et al. 2018); if a table cannot be obtained, record 'not assessed'",
+    "eqtl_link": "for each locus: lead marker vs expression of every v5 gene within the interval +- 500 kb in the 390 lines (T5-cleaned standardized expression; LMM with the 390-line GRM); BH-FDR within locus; for eGenes (FDR < 0.05) report the T7 TWAS z for the target and an SMR-style ratio b_xy = b_zy / b_zx with delta-method SE (descriptive)",
+    "primary_family": "none confirmatory; G7 is discovery - report all loci at the frozen thresholds; the headline statistic is the number of ratio loci with p_gain > 20 that are not genome-wide significant for either single sugar"
+  },
+  "T7_interpretation": {
+    "expression": "primary: T5-cleaned expression (flowcell + sample order removed), standardized, kept genes of the frozen T preprocessing; sensitivity: standard T",
+    "twas": "per gene: y(L1_all, 390) = mu + beta*x_gene + u + e, u ~ N(0, s2g*K390), variance components once under the null (EMMAX-style); z and p per gene; BH-FDR per target",
+    "widiv_replication": "same TWAS in WiDiv 653 (WiDiv L1 labels as in rounds 1-5, WiDiv GRM from widiv653_on_cubic_grid.npz, WiDiv technical covariates as fixed effects); per target present in both cohorts: Spearman rho of gene z across shared genes, sign concordance among CUBIC FDR<0.05 genes; null of rho by permuting the WiDiv phenotype across lines (B = 1,000)",
+    "model_importance": "standardized coefficients of ridge_full_T (deployed bundles: step5 panel for single sugars, step6 ratio bundle for ratios) and of the 10 outer-fold fits (5 folds x 2 schemes, frozen selections); rank stability = fraction of fits in which a gene is in the top 1% by |coef|",
+    "modules": "co-expression modules on T5-cleaned expression of the 390 lines, label-free: MiniBatchKMeans k = 60 on row-normalized standardized gene vectors (genes as points), seed 20261021, n_init = 10; modules < 30 genes merged into an 'unassigned' set",
+    "module_ablation": "for each module: frozen nested CV of ridge_full_T (cc.ALPHAS, frozen folds and selection rules) with the module's genes removed; dR2 = R2(full) - R2(drop) with the frozen Ward-50 cluster bootstrap (B = 10,000); also module-only R2; targets: 2 primary ratios + glucose + fructose, both schemes; Holm within target x scheme; 'predictive module' = Holm p < 0.05 and CI lower > 0 for dR2",
+    "enrichment": "CAMERA-type competitive test (inter-gene correlation adjusted; Wu & Smyth 2012) on TWAS z for GO BP terms (10-500 genes within the kept set), KEGG zma pathways and the two frozen sugar gene sets; BH-FDR within each database x target; background = kept genes",
+    "known_sugar_genes": "two frozen sets built in the setup task before any step7 result: (i) curated core sugar metabolism and transport genes (sucrose synthesis/cleavage, invertases, hexose phosphorylation, SWEET/SUT/STP/TMT transporters, trehalose and raffinose pathways, starch synthesis/degradation) with v5 IDs and a source per gene; (ii) KEGG zma00500 starch and sucrose metabolism genes mapped to v5",
+    "primary_family": "T7_primary (6 tests, Holm): (a) curated sugar-gene set mean |z| vs phenotype-permutation null (B = 2,000) for log2(Glc/Suc), log2(Fru/Suc), D-glucose, Fructose; (b) CUBIC-WiDiv replication rho vs permutation null for D-glucose and Fructose; verdict 'supported' = Holm p < 0.05",
+    "secondary": "KEGG-set version of (a); matched random gene sets (expression mean and variance deciles, 10,000 sets) as an alternative null; ratios in WiDiv; standard-T sensitivity; technical-axis flag = genes whose |z| drops > 50% from standard T to T5"
+  },
+  "integration": "candidate gene table: genes in G7 loci plus top TWAS genes, with evidence columns (in locus, eQTL FDR, TWAS FDR, WiDiv replication, model importance rank, predictive module, curated sugar gene, KEGG set); evidence count; no causal claims",
+  "decision_rules": {
+    "holm": "p_holm < 0.05",
+    "fdr": "BH q < 0.05",
+    "language": "associations and prioritisation only; importance != causality; candidate genes need experimental validation (user's wet-lab, later)"
+  },
+  "outputs": {
+    "root": "maize_project/reports/step7_20261021",
+    "folders": [
+      "setup",
+      "gwas",
+      "interpret"
+    ],
+    "required_per_task": [
+      "Chinese results_summary.md (list all deviations at the beginning)",
+      "summary.json",
+      "csv tables",
+      "figures png+pdf (figure-style colours: T #D9782D, G #2F6DB5, G+T #7B4FA3, grey #8C8C8C)"
+    ]
+  }
+}

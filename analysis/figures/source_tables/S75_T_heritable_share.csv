@@ -1,0 +1,6 @@
+analysis,dataset,partition,statistic,estimate,ci_low,ci_high,n_targets,status,bootstrap_B,bootstrap_seed,interval_method
+A,CUBIC_leaf,random,median heritable share among R2(T)>=0.05,0.5787327184194905,0.4988988451795808,0.6512163895491293,53,OK,10000,20261115,"paired line bootstrap, percentile; eligibility fixed at observed R2(T)"
+A,WiDiv,random,median heritable share among R2(T)>=0.05,0.1414940516910764,-0.014988141421168,0.2571349367846086,9,OK,10000,20261115,"paired line bootstrap, percentile; eligibility fixed at observed R2(T)"
+A,Rice210,random,median heritable share among R2(T)>=0.05,0.4667447565644444,0.3842133696374634,0.5419230317434535,560,OK,10000,20261115,"paired line bootstrap, percentile; eligibility fixed at observed R2(T)"
+A,Canola_RIPR,random,median heritable share among R2(T)>=0.05,1.1892741256809138,0.9835174492568584,1.4048736692265136,8,OK,10000,20261115,"paired line bootstrap, percentile; eligibility fixed at observed R2(T)"
+A,AMP_kernel,random,median heritable share among R2(T)>=0.05,1.2369196037889671,1.0696797100497266,1.4132591206667768,92,OK,10000,20261115,"paired line bootstrap, percentile; eligibility fixed at observed R2(T)"

@@ -1,0 +1,2 @@
+part,pair,direction,n_compounds,median_r,median_r_lo,median_r_hi,share_target_lines_flagged_by_CropMetaCast_relatedness_rule,source_text,source
+positive control,"positive control (CUBIC kernel random halves, K1 markers)",half -> other half,30,0.382,0.331,0.444,0.0546336931436151,"median r over 30 compounds 0.382 [0.331, 0.444]; shares and thresholds averaged over 2 repeats x 2 directions","Supplementary Data 1, Table 12p, positive-control row, columns pc_median_r_transfer, pc_median_r_lo and pc_median_r_hi."

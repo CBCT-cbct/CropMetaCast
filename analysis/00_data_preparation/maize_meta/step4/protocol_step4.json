@@ -1,0 +1,130 @@
+{
+  "title": "step4: model and hyperparameter optimisation for heritable CUBIC leaf metabolites (T, G, G+T)",
+  "fixed_at": "2026-10-09",
+  "motivation": "User request after step3: optimise prediction of glucose, fructose and malic acid. These targets were selected post hoc from the step3 B0 profile, so baseline values are optimistic; every claim is a gain relative to the frozen baseline on identical outer folds and evaluation labels.",
+  "shared_code": {
+    "path": "data/cubic/meta/step4/leaf_tuning_common.py",
+    "sha256": "eb892abd1b97b3e92f88d4a0ea22b5c9a4069e32f41dd03e0e2ebc623c8a9e85",
+    "also_uses": {
+      "step3_common.py": "20af8422990693918125b3ddb7c8fef93b833c2f7744f9c7d4671d6a513c383e"
+    }
+  },
+  "environment": {
+    "conda_env": "maize-ml",
+    "packages": {
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.2",
+      "optuna": "5.0.0"
+    },
+    "threads_per_track": 5,
+    "seed": 20261010,
+    "note": "PyTorch could not be installed (conda download timeouts on CUDA dependencies); the neural-network track uses scikit-learn MLPRegressor (L2 penalty + early stopping instead of dropout)."
+  },
+  "data": {
+    "cohort": "CUBIC analysis set, 390 lines with QC-passed leaf RNA-seq + leaf GC-MS (step3_common.load_cubic)",
+    "T": "log1p TPM, 39,756 B73 v5 transcripts; frozen FeatureTransform('T') per training split (TPM>0.1 in >=50% training rows), leaf_tuning_common.prep_T",
+    "G": "90,256 markers (cubic_grid20kb.npz) for 1,379 GC-MS lines; label-free VanRaden GRM grm_1379.npy",
+    "extended_lines": "989 GC-MS lines with genotypes but no RNA-seq (extended_lines_989.csv); usable only by G models; leaf_tuning_common.extended_fold",
+    "genetic_exclusion_tau": 0.6772802784188465
+  },
+  "targets": {
+    "primary": [
+      "D-glucose (CUBIC Glucose)",
+      "Fructose",
+      "D-malic acid (CUBIC Malic acid)"
+    ],
+    "secondary": [
+      "Trans-Aconitic acid (CUBIC Aconitic acid)",
+      "Sucrose (hard reference)"
+    ]
+  },
+  "labels": {
+    "L1_primary": "sample-number spline residuals fitted on outer-training rows; inner splits reuse outer-training L1 labels (leaf_tuning_common.fold_data)",
+    "L0": "raw log2 (baseline and final models only)"
+  },
+  "partitions": "CUBIC frozen random and genetic (Ward-25) partitions, 5 outer x 3 inner",
+  "baseline": {
+    "primary_comparator": "ridge_full_T (frozen kernel ridge, cc.nested_cv, alpha grid cc.ALPHAS)",
+    "also": "ridge_enzyme_T",
+    "L1_R2_random_genetic": {
+      "D-glucose": [
+        0.4076,
+        0.3428
+      ],
+      "Fructose": [
+        0.3366,
+        0.315
+      ],
+      "D-malic acid": [
+        0.4728,
+        0.2229
+      ],
+      "Trans-Aconitic acid": [
+        0.3066,
+        0.3521
+      ],
+      "Sucrose": [
+        0.0086,
+        -0.0198
+      ]
+    },
+    "files": "maize_project/reports/step4_20261009/baseline/preds"
+  },
+  "families": {
+    "linear_kernel": {
+      "LK1_ridge_fine_full": "kernel ridge full_T, alpha grid FINE_ALPHAS (41 values 1e-7..1e3), frozen selection rule",
+      "LK2_ridge_fine_enzyme": "same on enzyme_T",
+      "LK3_ridge_var_topk": "linear kernel ridge on top-k QC genes by training variance of log1p TPM, k in {1000, 3000, 10000}; (k, alpha) by inner CV",
+      "LK4_ridge_cor_topk": "top-k genes by |Pearson r| with the training labels, computed inside every inner-training split and on the outer-training rows for the refit, k in {100, 300, 1000, 3000}; (k, alpha) by inner CV",
+      "LK5_elastic_net": "ElasticNet on top-5000 variance genes (standardised), l1_ratio in {0.05, 0.2, 0.5, 0.9}, 30 alphas log-spaced alpha_max..alpha_max*1e-3 (path per inner split)",
+      "LK6_pls": "PLSRegression on standardised full_T, n_components 1..25",
+      "LK7_krr_rbf": "RBF kernel ridge on standardised full_T, gamma = c/p with c in {0.03, 0.1, 0.3, 1, 3}, alpha FINE_ALPHAS (precomputed kernels)",
+      "LK8_krr_laplacian": "Laplacian kernel exp(-gamma*L1 distance), gamma = c/p, same c and alphas",
+      "LK9_krr_poly": "polynomial kernel (x.x'/p + 1)^d, d in {2, 3}, alpha FINE_ALPHAS",
+      "LK10_svr_rbf": "epsilon-SVR with precomputed RBF kernel (c as LK7), C in {0.1, 1, 10, 100}, epsilon in {0.05, 0.1, 0.3} x training SD"
+    },
+    "trees": {
+      "input": "top 3,000 QC genes by outer-training variance of log1p TPM (label-free), standardised",
+      "TR1_random_forest": "500 trees, max_features in {0.02, 0.05, 0.1, 0.3}, min_samples_leaf in {1, 3, 5, 10}",
+      "TR2_extra_trees": "same grid",
+      "TR3_lightgbm": "Optuna TPE, 30 trials per outer fold (seeded): learning_rate [0.005, 0.1] log, num_leaves [4, 48], min_child_samples [5, 40], feature_fraction [0.02, 0.5], bagging_fraction [0.5, 1.0] (freq 1), lambda_l2 [1e-3, 100] log; up to 3,000 rounds with early stopping (50) on each inner-validation split; outer refit with 1.1 x mean best iteration",
+      "TR4_xgboost": "Optuna TPE, 30 trials: eta [0.005, 0.1] log, max_depth [2, 6], min_child_weight [1, 20], subsample [0.5, 1], colsample_bytree [0.02, 0.5], lambda [1e-3, 100] log, alpha [1e-3, 10] log; early stopping as TR3"
+    },
+    "neural": {
+      "implementation": "scikit-learn MLPRegressor (adam, batch 32, early_stopping with validation_fraction 0.15, n_iter_no_change 20, max_iter 500)",
+      "inputs": "PCA of standardised full_T fitted on training rows (n_components in {32, 64, 128}) or top-2,000 variance genes",
+      "search": "Optuna TPE, 25 trials per outer fold: input choice, hidden_layer_sizes in {(64,), (256,), (128, 64), (256, 128)}, alpha [1e-4, 10] log, learning_rate_init [1e-4, 1e-2] log",
+      "NN1_mlp_single": "one target",
+      "NN2_mlp_multitask": "all 20 matched metabolites (L1, training-standardised) as outputs; selection by the target's inner MSE",
+      "ensembling": "outer-test predictions = mean of 5 seeds of the selected configuration"
+    },
+    "genotype": {
+      "GE1_gblup_390": "kernel ridge with the fold-internal G kernel (cc.build_blocks need_G) on the 390 lines, FINE_ALPHAS",
+      "GE2_rkhs_390": "Gaussian kernel exp(-h*D2/median(D2)) on fold-standardised markers, h in {0.25, 0.5, 1, 2, 4}, FINE_ALPHAS",
+      "GE3_gt_390": "multi-kernel (1-w) K_T(full) + w K_G, w in {0, 0.1, ..., 1}, FINE_ALPHAS",
+      "GE4_gblup_ext": "kernel ridge on grm_1379 (centred, trace-scaled on training rows) trained on extended_fold rows, inner validation on a390 rows, FINE_ALPHAS",
+      "GE5_rkhs_ext": "Gaussian kernel from GRM distances D2 = Kii + Kjj - 2Kij, h grid as GE2, extended training"
+    }
+  },
+  "selection_rule": "within each outer fold: minimise pooled inner-CV MSE on the outer-training labels; ties -> simpler configuration (more regularisation / fewer features)",
+  "required_outputs_per_family": "leaf_tuning_common.save_preds for every target x scheme on L1: outer-test predictions + inner out-of-fold predictions of the selected configuration + per-fold selections",
+  "final_models": {
+    "FinalT": "non-negative least squares stacking (with intercept) of the inner-OOF predictions of every T-only family's selected configuration (baseline ridges + LK + TR + NN), weights learned per outer fold on outer-training rows and applied to the outer-test predictions",
+    "FinalGT": "as FinalT plus the genotype families (GE1-GE5)",
+    "AutoT_AutoGT": "secondary: per outer fold, the single family with the smallest inner-OOF MSE",
+    "T5_sensitivity": "FinalT re-built after removing flowcell and sample-order effects from T (step3 batch_hook + order_hook) for the baseline ridge and the two T families with the largest mean stacking weight (weights from inner OOF, not outer results)",
+    "refit": "per primary target, refit FinalGT on all data (selection by 5-fold CV on all 390 lines, same rules), save model files and a predict script; reported accuracy = nested CV only"
+  },
+  "primary_family": {
+    "tests": "{FinalT, FinalGT} x 3 primary targets x 2 schemes = 12; dR2 vs ridge_full_T on L1",
+    "multiplicity": "Holm over the 12"
+  },
+  "secondary_family": {
+    "tests": "{FinalT, FinalGT} x 2 secondary targets x 2 schemes = 8, Holm over the 8",
+    "exploratory": "every family vs baseline (unadjusted CIs); AutoT/AutoGT; T5 sensitivity; L0"
+  },
+  "metrics": "pooled outer R2 and Pearson r on L1 evaluation labels; CUBIC Ward-50 cluster bootstrap, B = 10,000; paired contrasts share weights",
+  "decision_rule": "improvement = Holm p < 0.05 AND dR2 >= 0.01 AND CI lower bound > 0; worse = CI upper bound < 0; otherwise no clear change",
+  "pilot_disclosure": "before freezing, the baseline was reproduced (identical to step3 B0) and one cc.nested_cv run showed full_T selecting the smallest alpha of the frozen grid (1e-4) in glucose random fold 0, which motivated extending FINE_ALPHAS down to 1e-7; no other model was run"
+}

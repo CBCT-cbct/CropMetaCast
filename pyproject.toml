@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cropmetacast"
+version = "1.0.0"
+description = "Per-metabolite prediction of crop metabolite levels from genotype and transcriptome, with prediction intervals and input checks"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{name = "Hechen Li"}, {name = "Quanlong Liu"}, {name = "Min Yuan"}, {name = "Guang Hao"}]
+keywords = ["metabolomics", "genomic prediction", "transcriptome", "maize", "rice", "canola"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "numpy>=2.0,<3",
+    "scipy>=1.13",
+    "pandas>=2.2",
+    "threadpoolctl>=3.5",
+    "jsonschema>=4.20",
+    "openpyxl>=3.1",
+    "scikit-learn>=1.5",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+# kept for compatibility: scikit-learn and joblib (cropmetacast train, per-line reliability) are required dependencies
+train = []
+# cropmetacast prepare needs no further Python package; its programs (minimap2, bwa-mem2, samtools, bcftools, htslib,
+# kallisto 0.50.1, sra-tools) are not on PyPI: install them with environment.yml (conda/mamba) or use the container
+prepare = []
+all = ["cropmetacast[train,prepare,test]"]
+
+[project.scripts]
+cropmetacast = "cropmetacast.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/CBCT-cbct/CropMetaCast"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cropmetacast = ["schemas/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

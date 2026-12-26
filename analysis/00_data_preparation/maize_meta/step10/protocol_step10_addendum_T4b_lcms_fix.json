@@ -1,0 +1,17 @@
+{
+  "id": "protocol_step10_addendum_T4b_lcms_fix",
+  "parent_protocol_sha256": "da894afb6e1c0e18f3aa915853d08b93dedbf3658025ed13faaa6c67266a932c",
+  "parent_addendum_T4_sha256": "abe3d4fa30d7fe33e2f6e99cdfed834ab2a614d0da89bfd87e8af68a0473fa38",
+  "fixed_at": "2026-10-25T00:07:55",
+  "trigger": "task-4 QC (LCMS_value_QC.csv, P020_crosschecks.json): 24 lines have all 136 E2 LC-MS columns equal to 0 in P-012 and are absent from the P-020 E2 line list (missing-environment coding). The frozen rule 'log2 only if all values > 0, else raw' therefore left E2 columns on the raw scale; free methionine (E2 only) got 24 artificial zeros (REML h2 = 0 at the boundary, residual variance 5.5e12) and AA_index E2 components were affected",
+  "decision_basis": "data QC only; decided by the project lead before any corrected result exists. The frozen F4 family stays as reported, with this defect disclosed",
+  "correction": [
+    "for the 24 lines with all E2 LC-MS columns = 0, set every E2 LC-MS value to missing",
+    "remaining zeros in an LC-MS column (per environment) are below detection: replace by half of that column's minimum positive value",
+    "log2-transform every LC-MS column, then centre within environment and average over the environments available per line (addendum-T4 environment rule)",
+    "rebuild free Lysine, free Methionine and free AA_index (16 amino acids; a line needs all 16 components) from the corrected values; oil-composition targets are unchanged"
+  ],
+  "analysis": "lines with T + G + corrected M per target; partitions rebuilt per target with the frozen task-4 rules (random 5x3 seed 20261024; genetic Ward-25 on the top-10 PCs of K_amp_shared, cc.make_partitions; Ward-50 bootstrap B = 10,000), frozen and hashed before fitting; T, G, GT models, grids and statistics identical to task 4",
+  "family": "F4c_corrected = GT - G for Lysine, Methionine, AA_index x 2 schemes = 6 tests, Holm within F4c; reported as a QC-corrected sensitivity family next to the frozen F4",
+  "secondary": "T - G at matched n and REML h2 for the three corrected targets"
+}

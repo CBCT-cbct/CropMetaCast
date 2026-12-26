@@ -1,0 +1,21 @@
+{
+  "title": "step11 addendum A2 (T4 only): hybrid EM + L-BFGS-B fitting after the A1(a) likelihood-optimality gate caught non-converged EM fits",
+  "fixed_at": "2026-10-28T00:17:52",
+  "base_protocol": {
+    "path": "data/cubic/meta/step11/protocol_step11.json",
+    "sha256": "d41ede34fee10b38688f9ef14ea3308060fac35f282f9b4d44b99ef1557ae514"
+  },
+  "addendum_A1": {
+    "path": "data/cubic/meta/step11/protocol_step11_addendum_A1.json",
+    "sha256": "83c1f17da2447ccb1147fd33273489f163e508d333d8fc09aba0bfb0de18ff92"
+  },
+  "reason": "T4 rerun A1 (20261027-17): A1(b) Monte-Carlo bias passed (40 replicates, max |mean bias| Sigma_g 3.5%, Sigma_e 2.2%), so the EM updates are unbiased; A1(a) failed on 2/4 datasets (leaf D-glucose m = 5 and kernel Linoleic acid m = 5: log-likelihood gaps 0.33 and 0.58, Sigma difference 3.7%) because these EM fits stopped at the 500-iteration cap. No primary result was computed.",
+  "results_seen_before_addendum": "none for T4 primary families",
+  "fitting_rule": "every MT fit (selection, inner, outer, gates): EM with the frozen updates and start for at most 20,000 iterations, stopping early when |change in REML log-likelihood| < 1e-8 for 5 consecutive iterations; then polish with L-BFGS-B on the same REML log-likelihood over the Cholesky factors of Sigma_g and Sigma_e starting from the EM solution (gtol 1e-6, maxiter 2,000); the polished solution is the estimate. Record EM iterations, EM log-likelihood, polished log-likelihood and the gain of the polish for every fit",
+  "gate_a_prime": "on the four A1(a) datasets: the pipeline estimate's log-likelihood >= the best of three independent L-BFGS-B multi-start runs that never use the EM solution (starts: univariate-REML diagonal; identity scaled to the phenotypic variances; phenotypic covariance split 50/50 into Sigma_g and Sigma_e) - 1e-3, and the relative Frobenius difference of Sigma_g and of Sigma_e <= 2%",
+  "gate_b": "re-run the A1(b) 40-replicate Monte-Carlo bias check with the hybrid fitter; pass if |mean relative bias| <= 10% for every entry",
+  "reuse": "baseline (68), label (460) and m = 0 (14) gates may be reused from rerun A1 if all inputs and scripts are hash-identical",
+  "reporting": "count fits whose EM reached 20,000 iterations and fits whose polish raised the log-likelihood by > 1e-3; both are diagnostics, not gates",
+  "unchanged": "models, auxiliary rules (66 non-derived kernel compounds), m grid, primary families F11g (10) and F11h (18), secondary analyses, optional MegaLMM, decision rules",
+  "outputs": "maize_project/reports/step11_20261025/multitrait/rerun_A2"
+}

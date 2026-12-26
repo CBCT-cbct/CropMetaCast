@@ -1,0 +1,21 @@
+{
+  "experiment": "sucrose_full_kernel_v1",
+  "target": "Sucrose",
+  "schemes": ["random", "genetic"],
+  "g_fractions": [0.001, 0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99, 0.999],
+  "interaction_g_fractions": [0.001, 0.1, 0.999],
+  "interaction_fractions": [0.0, 0.01, 0.1],
+  "ridge_alpha_per_training_sample": [0.0001, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 10.0],
+  "legacy_alpha_fractions": [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0],
+  "random_gene_seeds": [20260915, 20260916, 20260917, 20260918, 20260919, 20260920, 20260921, 20260922, 20260923, 20260924],
+  "random_matching_bins": 5,
+  "cpu_threads": 8,
+  "annotation": "CornCyc8.0 unique gene mapping, no same-cohort outcome association lists",
+  "selection": "pooled inner training-standardized MSE; fixed policies, no outer-label tuning",
+  "target_scale": "unchanged log2 relative abundance; missing M not imputed",
+  "feature_sets": "full T and broad enzyme T; all QC-passing candidate G; train-only expression mean/SD-matched random T controls",
+  "formal_GT_rule": "both main-effect fractions are strictly positive; interaction may be zero",
+  "control_rule": "ten fixed train-mean/SD-matched random gene controls; each tunes alpha independently within training; report the distribution, never pick the best seed or treat an ensemble as a single-set control",
+  "epochs": "not applicable: exact kernel Ridge; existing 1000-update neural experiment is retained",
+  "new_stages_or_metabolites": false
+}

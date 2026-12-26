@@ -1,0 +1,341 @@
+{
+  "title": "step8: learning curves and bias-variance (A), kernel metabolite prediction (B), public data search for lipidome/proteome/seed/multi-species (C)",
+  "fixed_at": "2026-10-23T09:43:43",
+  "user_request": "Do a variance-bias analysis to see whether the genetic composition — due to having more genomic data — is what strengthens the genome's ability to predict the metabolome, and whether collecting more data could further improve R^2. After finishing the sugars, let's do metabolomics prediction for lipids and proteins. Currently we predict the leaf metabolome; can we predict the seed metabolome instead, since for most crops the useful part is the seed, such as wheat and maize? Can we extend to multi-species prediction, or do we need to build a new model for each new species, with no cross-species transferability?",
+  "user_decisions": {
+    "2026-10-23_scope_C": "lipidome, proteome and cross-species: search and feasibility only this step; any transfer pilot deferred to step9",
+    "inherited": [
+      "every CUBIC model keeps the genotype components (G+T is the default; T-only runs are reference only)",
+      "do not use the campus SSH server for training",
+      "downloads go to G: when writable, else the E: fallback",
+      "MS batch / run / collection order are non-deployable inputs (allowed only as label cleaning on training rows)"
+    ]
+  },
+  "seed": 20261023,
+  "threads": 6,
+  "memory_limit_gb": 3,
+  "environment": {
+    "maize-ml": "frozen versions as in step6 (numpy 2.1.2, scipy 1.17.1, scikit-learn 1.9.0); record the versions actually used"
+  },
+  "shared_code": {
+    "cubic_core.py": {
+      "path": "data/cubic/meta/cubic_core.py",
+      "sha256": "f74225e1ee3435f53ebd847df5d500a43afa2c4a9feb078cb4ccaa209c3ef7dc",
+      "bytes": 15798
+    },
+    "leaf_tuning_common.py": {
+      "path": "data/cubic/meta/step4/leaf_tuning_common.py",
+      "sha256": "eb892abd1b97b3e92f88d4a0ea22b5c9a4069e32f41dd03e0e2ebc623c8a9e85",
+      "bytes": 10958
+    },
+    "step5_common.py": {
+      "path": "data/cubic/meta/step5/step5_common.py",
+      "sha256": "b45a88c68d84926aee55981537136b00c2a1ab3a8b9af7596a57b6f70f12e300",
+      "bytes": 14861
+    },
+    "step6_common.py": {
+      "path": "data/cubic/meta/step6/step6_common.py",
+      "sha256": "648a9c2f09d5cc486bdd9ced0b1e86ed80c1d35d2c35a285864ee3c43ab047d4",
+      "bytes": 14249
+    },
+    "step7_common.py": {
+      "path": "data/cubic/meta/step7/step7_common.py",
+      "sha256": "cbe8dc832c4a45114c041ef150c7f80a6de3982b1c785a252643a906a9d8a0be",
+      "bytes": 23979
+    },
+    "protocol_step4.json": {
+      "path": "data/cubic/meta/step4/protocol_step4.json",
+      "sha256": "d29b43f707b8d1dbbca9342c9c197f27176cfb9570cd8d0f07ce0583b6e6e775",
+      "bytes": 8690
+    },
+    "protocol_step5.json": {
+      "path": "data/cubic/meta/step5/protocol_step5.json",
+      "sha256": "8d32d3f61bc0d3c2c65ad5f90f9b090a53f77a4d41e072dae7e4e937af372245",
+      "bytes": 12495
+    },
+    "protocol_step6.json": {
+      "path": "data/cubic/meta/step6/protocol_step6.json",
+      "sha256": "07306bce674f709830e417b5f1c359722608464f1bfa57e7e2fce3a11dd12359",
+      "bytes": 9867
+    },
+    "protocol_step7.json": {
+      "path": "data/cubic/meta/step7/protocol_step7.json",
+      "sha256": "38a1e0bba124589bcf8ac95921c27630fc92f4ec62d62b9a28b57f2f9eeda72c",
+      "bytes": 9412
+    },
+    "protocol_step7_addendum_A1.json": {
+      "path": "data/cubic/meta/step7/protocol_step7_addendum_A1.json",
+      "sha256": "a7c47f87a7d02e25688ebc64f121deba930efc6f2a29ef31cb25fd0ff3c6cbbc",
+      "bytes": 2889
+    }
+  },
+  "inputs": {
+    "genotypes_npz": {
+      "path": "data/cubic/geno/cubic_grid20kb.npz",
+      "sha256": "234e2a486f0b99f4a6d082433bd42fc98f972d980b8410d8d705834e9523e1c1",
+      "bytes": 31280816
+    },
+    "mwtab_AN006242": {
+      "path": "data/cubic/external/sucrose/ST003797_AN006242_mwtab.txt",
+      "sha256": "fcb2afd147176d4a2fe058bf8fe9e5080ac3748b17216207dfa27f6254486fbc",
+      "bytes": 2152833
+    },
+    "leaf_metabolome85_log2.csv": {
+      "path": "data/cubic/meta/step3/cubic_leaf_metabolome85_log2.csv",
+      "sha256": "1e7461530839eacee241d6c969d136f855ebc785115968c42c6554b5c62b9bfa",
+      "bytes": 1787812
+    },
+    "extended_lines_989.csv": {
+      "path": "data/cubic/meta/step4/extended_lines_989.csv",
+      "sha256": "714ff112aea21febc4006f0080307bec4899154c36ba49c8d1e1e73862da6b06",
+      "bytes": 168800
+    },
+    "grm_1379.npy": {
+      "path": "data/cubic/meta/step4/grm_1379.npy",
+      "sha256": "162024e5b13e5d30df2f9d1143fce7ddb57df56224fa4246abf413632fe02021",
+      "bytes": 7606692
+    },
+    "grm_1379_ids.txt": {
+      "path": "data/cubic/meta/step4/grm_1379_ids.txt",
+      "sha256": "cae9dac4405ee7535afad93f0e9d1f1b8a2bf8846b13e45d1d71e29109446a14",
+      "bytes": 11432
+    },
+    "relatedness_threshold.json": {
+      "path": "data/cubic/meta/step4/relatedness_threshold.json",
+      "sha256": "d5a50c62f3e41a47827087429790a5b352555d973b2071b3bfdbe43bb89c1c76",
+      "bytes": 212
+    },
+    "shared_T_training.npz": {
+      "path": "maize_project/reports/step4_20261009/final_models/shared_T_training.npz",
+      "sha256": "05b04e7db3b5dfd207491aac376bd5b33b5338d527a646cc15940a85d0363595",
+      "bytes": 33762456
+    },
+    "deployed_parameters_all.csv": {
+      "path": "maize_project/reports/step6_20261018/model_card/deployed_parameters_all.csv",
+      "sha256": "a7ffd12f0f11d700f13207aaab36b5605c27c8aa8ea5922e234e15832cd4ac71",
+      "bytes": 31921
+    },
+    "model_inventory.csv": {
+      "path": "maize_project/reports/step6_20261018/model_card/model_inventory.csv",
+      "sha256": "5e59d340d2824163ff1199805398a336e74bd66d5ec1898a433e3bf2976b1c2f",
+      "bytes": 262856
+    }
+  },
+  "inherited_rules": [
+    "CUBIC 390 analysis lines (a390) with the frozen random and genetic (Ward-25) 5x3 nested partitions",
+    "L1 labels = frozen order spline on outer-training rows; L1_all (fit once on all rows) only for heritability and GWAS",
+    "989 extended lines, grm_1379, frozen tau = 0.6773 for the genetic scheme",
+    "Ward-50 cluster-bootstrap weights B = 10,000 for the 390 lines",
+    "reference G+T model = step4 reduced stack Reduced_T_Gext (ridge_full_T + GE4_gblup_ext + GE5_rkhs_ext, NNLS with intercept)",
+    "T alpha grid cc.ALPHAS; GBLUP alpha grid r4.FINE_ALPHAS; RKHS bandwidths h in {0.25, 0.5, 1, 2, 4}"
+  ],
+  "decision_rules": {
+    "contrast": "improvement = Holm p < 0.05 AND dR2 >= 0.01 AND CI lower > 0; worse = CI upper < 0; else no clear change (inherited from step6)",
+    "absolute_predictability": "predictable = Holm p < 0.05 (one-sided, R2 > 0) AND R2 >= 0.05 AND CI lower > 0; not predictable = CI upper < 0.02; otherwise weak / uncertain",
+    "bootstrap_p": "one-sided p = (1 + #{b: stat_b <= 0}) / (B + 1) with the stated cluster-bootstrap weights; Holm only within each named primary family",
+    "fdr": "BH q < 0.05 for secondary panels",
+    "language": "projections beyond the observed n are model-based estimates: report the range across curve forms and never present them as findings; GC-MS free fatty acids and free amino acids are lipid-related and protein-related primary metabolites, not a lipidome or proteome"
+  },
+  "A_learning_curve": {
+    "folder": "learning_curve",
+    "questions": [
+      "Is the G contribution to G+T due to the larger genotyped sample (1,379 vs 390 lines) or to more information per line?",
+      "Does the number of features (markers, genes) limit G or T?",
+      "Would more lines raise R2, by how much, and which data type is the better investment?"
+    ],
+    "targets": {
+      "primary": [
+        "D-glucose",
+        "Fructose",
+        "D-malic acid",
+        "log2(Glc/Suc)",
+        "log2(Fru/Suc)"
+      ],
+      "secondary": [
+        "Trans-Aconitic acid",
+        "Sucrose",
+        "log2(Hex/Suc)"
+      ],
+      "labels": "r5.fold_data_any / r6.fold_data6 (ratios per r6.RATIOS), scale L1"
+    },
+    "schemes": "random and genetic (frozen a390 partitions; extras under the genetic scheme filtered with tau via r6.extended_fold6)",
+    "models": {
+      "T": "ridge_full_T (r4.prep_T, cc.ALPHAS, frozen inner selection rule)",
+      "G390": "GE4-type GBLUP and GE5-type RKHS trained on a390 training rows only (no extras)",
+      "G_ext": "GE4_gblup_ext and GE5_rkhs_ext trained on a390 training rows plus allowed extras",
+      "GT390": "NNLS-with-intercept stack (r6.stack_any6 rule) of T + G390",
+      "GT_ext": "frozen Reduced_T_Gext"
+    },
+    "gate_A0": "before any new fit, reproduce the frozen outer predictions of ridge_full_T, GE4_gblup_ext, GE5_rkhs_ext and Reduced_T_Gext for all 8 targets x 2 schemes (step4/5 files for single metabolites, step6 ratio files for ratios) with max |diff| <= 1e-6; if a frozen 390-only G family exists, reproduce it as well; stop and report on failure",
+    "A1_matched_n": {
+      "fractions": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "repeats": 20,
+      "design": "within each outer fold subsample the outer-training rows at fraction f (n ~ 78, 156, 234, 312); f = 1.0 is the frozen fit (R = 1); the same subsample serves every model and target; subsample seed = protocol seed + stable hash(scheme, fold, f, repeat); new seeded inner 3-fold split inside each subsample (frozen inner partitions at f = 1.0)",
+      "models": [
+        "T",
+        "G390",
+        "GT390"
+      ],
+      "metric": "outer-test R2 and r over all 390 lines (outer predictions assembled across the 5 folds per repeat); curve value = mean over repeats of R2_r; CIs and p with the frozen Ward-50 weights applied to every repeat (r6.contrast_vs_repeats logic)"
+    },
+    "A2_G_curves": {
+      "extension": "G_ext and GT_ext with m extras added to the full a390 training rows, m in {0, 125, 250, 500, 750, all allowed}; R = 10 random extras subsets per m (extras_subset of r6.extended_fold6); test = a390 outer folds",
+      "whole_cohort": "G-only (GE4 + GE5 + NNLS stack) on all 1,379 lines with new 5x3 nested partitions: random = shuffled KFold (seed); genetic = Ward-25 clusters on the top-10 PCs of grm_1379 (cc.ward_clusters), size-balanced group folds (cc.make_partitions), training lines with max relatedness > tau to the outer-test fold removed; training fractions f in {0.125, 0.25, 0.5, 0.75, 1.0} (n up to ~1,100), R = 10; labels L1 (order spline on outer-training rows); bootstrap weights from Ward-50 clusters on the same PCs, B = 10,000 (cc.make_weights); partitions and weights frozen to files with sha256 before fitting",
+      "heritability": "REML SNP h2 with 95% CI per target on the 1,379 lines (r7.lmm_null on the full GRM, L1_all labels) as the G ceiling"
+    },
+    "A3_bias_variance": {
+      "where": "every design with R >= 10 subsamples at f <= 0.75",
+      "estimator": "per test line i: mean prediction pbar_i and variance V_i (ddof 1) across repeats; E_r[MSE] = mean_i (y_i - pbar_i)^2 + mean_i V_i (R-1)/R; report in units of Var(y_test): variance share, bias2+noise share, single-model R2 = 1 - E_r[MSE]/Var(y), bagged R2 = 1 - bias2+noise share",
+      "noise_floor_G": "for G models split bias2+noise into a noise floor (1 - h2_SNP) and a genetic bias remainder (with CI)",
+      "finite_pool": "subsamples of a fixed pool understate the variance of independent training sets; also report the variance multiplied by 1/(1 - n/N_pool) as a sensitivity",
+      "train_vs_test": "in-sample R2 on the training subsample versus outer-test R2 at each n"
+    },
+    "A4_feature_count": {
+      "G": "random marker subsets of size {1000, 2500, 5000, 10000, 20000, 45000, 90256}, 5 draws each, GRM rebuilt with the frozen VanRaden/Gower rule (r7.vanraden); GE4 GBLUP on the extension design with all allowed extras and on the whole-cohort design at f = 1.0; h2_SNP per subset",
+      "T": "gene subsets of size {500, 1000, 2500, 5000, 10000, all kept} on the a390 design at f = 1.0: random (5 draws) and top-variance (ranked on outer-training rows only); ridge_full_T"
+    },
+    "A5_projection": {
+      "doubling_gain": "Delta_dbl = R2(f = 1.0) - R2(f = 0.5) per model; successive ratio rho = Delta(0.5 -> 1.0) / Delta(0.25 -> 0.5), capped to [0, 1]",
+      "curve_forms": [
+        "power law R2 = a - b n^-c",
+        "Daetwyler-type R2 = h2 * n h2 / (n h2 + Me) with free h2 and Me (G models; compare the fitted h2 with REML)",
+        "log-linear R2 = a + b log2 n (upper bound without ceiling)",
+        "doubling-ratio R2(2^k n0) = R2(n0) + Delta_dbl (rho + ... + rho^k)"
+      ],
+      "points": "2x, 3x and 5x the current training n of each model",
+      "uncertainty": "bootstrap over repeats and test-line clusters; report the min-max range across curve forms",
+      "scenarios": {
+        "S1": "the 989 genotyped extras re-planted and profiled with leaf RNA-seq and GC-MS on the same samples (as for the 390): projected T and GT at n ~ 1,100-1,300",
+        "S2": "N new lines with genotype + GC-MS only (G grows, T stays at 390 lines)",
+        "S3": "N new lines with genotype + RNA-seq + GC-MS",
+        "cost": "parametric unit costs per line for RNA-seq, GC-MS, genotyping and field work in a user-editable CSV (defaults 1 each); report dR2 per 100 lines and per unit cost, and the break-even cost ratio between S1 and S2",
+        "assumption": "same planting, tissue and sampling design as the 390; T measured on different plants than M would carry genetic signal only"
+      }
+    },
+    "primary_families": {
+      "A_P1": "per-line information at matched n: R2(T) - R2(G390) at f = 1.0; 5 primary targets x 2 schemes = 10 tests; Holm; contrast rule",
+      "A_P2": "sample-size dependence of the G contribution: R2(GT_ext) - R2(GT390) at f = 1.0; 10 tests; Holm; contrast rule",
+      "A_P3": "data hunger of T: R2(T, f = 1.0) - mean_r R2(T, f = 0.5); 10 tests; Holm; contrast rule"
+    },
+    "secondary": "all other curves and contrasts descriptive; secondary targets with the same statistics but outside Holm"
+  },
+  "B_kernel": {
+    "folder": "kernel",
+    "data": {
+      "source": "AN006242 mwTab seed samples ('Sample source:Seed', ids S_*, 'Genotype:MG_*'); RAW_FILE_NAME CubicMaizeSeed_Rawdata_check/<n>.D gives the seed sample number",
+      "lines": "map MG ids to the genotype npz ids and to the 1,379 metabolome lines; expected ~1,308 kernel lines with genotypes and ~369 with leaf RNA-seq (a390); report exact counts; duplicates: keep the first run per line and report",
+      "metabolites": "keep compounds with >= 80% positive seed values (68 of 85); Norvaline (probable internal standard) and Hydroxylamine (probable derivatization artefact) are technical: excluded from targets, kept in QC; values <= 0 or missing -> missing; transform mirrors the leaf pipeline exactly (verify that the same rule reproduces cubic_leaf_metabolome85_log2.csv from the leaf samples of the same mwTab)",
+      "order": "seed sample number as the order variable; L1 = the frozen order-spline specification (cc.order_basis / order_residual_labels with the r4/r5 knots, basis and ridge rule) fitted on outer-training rows only; L1_all for h2 and GWAS; sensitivity L0 (raw); if the raw zip yields seed acquisition times, describe their relation to the sample number (QC only, not a model input)",
+      "derived": {
+        "log2(Oleic/Linoleic)": "log2 oleic - log2 linoleic (per line, before L1)",
+        "AA_index": "mean of z-scored L1 levels of the 18 proteinogenic free amino acids present (Ala, Arg, Asn, Asp, Glu, Gly, His, Ile, Leu, Lys, Met, Phe, Pro, Ser, Thr, Trp, Tyr, Val); z-scores from outer-training rows inside each fold"
+      }
+    },
+    "targets": {
+      "primary": [
+        "Sucrose",
+        "Raffinose",
+        "Oleic acid",
+        "Linoleic acid",
+        "Palmitic acid",
+        "log2(Oleic/Linoleic)",
+        "Lysine",
+        "Methionine",
+        "AA_index"
+      ],
+      "secondary": "all other non-technical kernel metabolites with >= 80% positive values (BH-FDR)"
+    },
+    "partitions": {
+      "random": "5x3 nested, shuffled KFold, seed",
+      "genetic": "Ward-25 clusters on the top-10 PCs of the kernel-line GRM (cc.ward_clusters), size-balanced group folds (cc.make_partitions); training lines with max relatedness > tau to the outer-test fold removed",
+      "bootstrap": "Ward-50 clusters on the same PCs, B = 10,000 (cc.make_weights)",
+      "freeze": "partition and weight files written and sha256-recorded in kernel/setup before any model is fitted"
+    },
+    "B1_heritability": "REML SNP h2 with 95% CI per kernel metabolite (L1_all, kernel-line GRM via r7.vanraden); leaf versus kernel h2 for compounds kept in both tissues (leaf on its 1,379 lines); leaf-kernel genetic correlation for shared compounds on the lines with both tissues (bivariate REML, or HE regression if REML fails; report the method)",
+    "B2_G_prediction": "G-only GBLUP (r4.FINE_ALPHAS), RKHS (h in {0.25, 0.5, 1, 2, 4}) and their NNLS stack; nested CV under both schemes; R2 and r with cluster-bootstrap CIs; R2 versus h2 across metabolites",
+    "B3_leaf_T": {
+      "lines": "kernel lines with leaf RNA-seq (expected ~369)",
+      "partitions": "random 5x3 nested among these lines (seed); genetic = frozen a390 Ward-25 labels restricted to these lines, size-balanced group folds",
+      "models": "leaf T (ridge_full_T with the frozen T preprocessing refitted on training rows); G_ext (GBLUP + RKHS on the training rows plus all other kernel lines allowed under tau); stack T + G_ext (NNLS)",
+      "also": "leaf M -> kernel M: ridge on the 85 leaf metabolites (L1_all-adjusted) for the lines with both tissues; descriptive"
+    },
+    "B4_learning_curve": "G-only stack for the 9 primary targets at f in {0.125, 0.25, 0.5, 0.75, 1.0} with R = 10; projections as in A5",
+    "B5_gwas": "descriptive: full-GRM P3D/EMMAX GWAS (r7.lmm_null + r7.gls_scan, step7 M_eff thresholds) for the 9 primary targets; overlap with known kernel oil and amino-acid genes (e.g. FATB, FAD2, DGAT1-2, opaque2, lysine-pathway genes) by v5 coordinates if their positions can be verified; overlap only, no causal claims",
+    "B6_deployable": "final G-only stacks on all kernel lines for targets that are predictable or have a genetic-scheme CI lower bound > 0; bundle = npz + JSON model card (training ids, marker QC, standardisation, kernels, alphas, NNLS weights and intercept, CV metrics, h2, applicability references: training PC means and covariance, LOO max-relatedness distribution, OOF residuals for conformal intervals); bundle predictions must equal the in-memory fits (max |diff| <= 1e-9)",
+    "primary_families": {
+      "K_P1": "R2(G stack) > 0 for 9 primary targets x 2 schemes = 18 one-sided tests; Holm; absolute_predictability rule",
+      "K_P2": "R2(T + G_ext) - R2(G_ext) on the leaf-T lines; 9 x 2 = 18 tests; Holm; contrast rule"
+    }
+  },
+  "C_data_search": {
+    "folder": "data_search",
+    "scope": "search and feasibility only (user decision 2026-10-23); no modelling",
+    "questions": [
+      "external validation of the kernel models",
+      "lipidome and proteome prediction (maize first)",
+      "seed or grain metabolome panels in other crops (wheat, rice, sorghum, soybean)",
+      "cross-species transfer candidates with G and/or T plus metabolites in a comparable tissue (rice, tomato, sorghum, wheat, Arabidopsis)"
+    ],
+    "inclusion": ">= 100 lines or accessions with public per-line data for at least two of G, T, M / lipid / protein; tissue and stage stated",
+    "record_fields": [
+      "dataset_id",
+      "species",
+      "panel",
+      "tissue",
+      "stage",
+      "environment",
+      "layers with n each",
+      "n lines overlapping across layers",
+      "platform",
+      "n features",
+      "metabolite identifiers overlapping our 85 GC-MS compounds",
+      "gene id namespace and reference",
+      "ortholog route to maize v5",
+      "accessions and URLs",
+      "download size",
+      "license or access",
+      "publication DOI",
+      "verified_by (what was actually opened)",
+      "feasibility score and reason"
+    ],
+    "verification": "every dataset verified by opening its repository record or supplementary file listing; unverified items listed separately as leads; never invent accessions or numbers",
+    "downloads": "metadata and supplementary tables only: <= 2 GB per dataset and <= 20 GB in total, to data/cubic\\external\\step8 (G: preferred if writable); stop and report before exceeding",
+    "scoring": "0-3 for each of line overlap, tissue match, metabolite overlap, ortholog mapping and accessibility; total plus recommendation (step9 candidate / later / unsuitable)",
+    "cross_species_note": "G models cannot transfer across species (no shared markers); T models may transfer partly through one-to-one orthologs; estimate ortholog coverage of the deployed T-model genes for each candidate species",
+    "outputs": [
+      "dataset_inventory.csv",
+      "feasibility_scores.csv",
+      "sources.csv (URL, access date)",
+      "Results description.md with ranked step-9 recommendations"
+    ]
+  },
+  "outputs": {
+    "root": "maize_project/reports/step8_20261023",
+    "folders": [
+      "learning_curve",
+      "kernel",
+      "data_search",
+      "assistant_eval",
+      "summary"
+    ],
+    "required_per_task": [
+      "Chinese results_summary.md (list all deviations at the beginning)",
+      "summary.json",
+      "metrics_all.csv",
+      "contrasts.csv (family, p, p_holm, verdict)",
+      "preds/ in the standard format where applicable",
+      "figures png + pdf (figure-style colours: T #D9782D, G #2F6DB5, G+T #7B4FA3, grey #8C8C8C)"
+    ],
+    "downloads": "data/cubic/external/step8"
+  },
+  "execution": {
+    "bridge_tasks": {},
+    "each_task": "verify the sha256 of this protocol and of the shared code first; resumable with checkpoints; <= 3 GB RAM; <= 6 threads"
+  },
+  "deviations": "every departure from this protocol is listed at the top of results_summary.md with reason and consequence; a departure that changes a primary family (targets, tests, partitions or decision rules) requires stopping and reporting before results are computed"
+}

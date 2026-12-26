@@ -1,0 +1,169 @@
+{
+  "title": "step5 (2026-10-10): pretraining transfer, relatedness verification, sucrose explanation, metabolite panel, external validation",
+  "fixed_at": "2026-10-10T13:07:16+08:00",
+  "motivation": {
+    "user_requests_zh": {
+      "pretrain": "Can we now try pretraining: find as many usable plant datasets as possible, pretrain on them, then keep the earlier input layer and hidden layers fixed, and train the output layer on our maize dataset",
+      "relatedness": "(The improvement under genetic partitioning is uncertain) verify whether this can improve the benefit",
+      "keep_G": "Keep the genotype parameters in all subsequent training",
+      "sucrose": "If prediction is not possible, see if the reason can be found, and explain it from both a biological and a machine-learning perspective",
+      "more_lines": "Do as you suggested (add more training lines); you can also try pretraining as I suggested",
+      "external": "Find a population to validate it",
+      "panel_and_mlp_t5": "Do all of them"
+    },
+    "note": "step4 targets were selected post hoc; step5 primary tests reuse the same CUBIC data, so they are confirmatory with a fixed protocol, not independent replication."
+  },
+  "shared_code": {
+    "step5_common.py": {
+      "path": "data/cubic/meta/step5/step5_common.py",
+      "sha256": "b45a88c68d84926aee55981537136b00c2a1ab3a8b9af7596a57b6f70f12e300"
+    },
+    "leaf_tuning_common.py": {
+      "path": "data/cubic/meta/step4/leaf_tuning_common.py",
+      "sha256": "eb892abd1b97b3e92f88d4a0ea22b5c9a4069e32f41dd03e0e2ebc623c8a9e85"
+    },
+    "step3_common.py": {
+      "path": "data/cubic/meta/step3/step3_common.py",
+      "sha256": "20af8422990693918125b3ddb7c8fef93b833c2f7744f9c7d4671d6a513c383e"
+    },
+    "run_genotype_step4.py": {
+      "path": "maize_project/reports/step4_20261009/genotype/run_genotype_step4.py",
+      "sha256": "cc17c1ce525418548559704f0026fc95958929a390a553b7148f4eec9c1b30cd",
+      "use": "GE4/GE5 fitting (run_ext) for new taus / metabolites: replace r4.extended_fold by functools.partial(r5.extended_fold_any, tau=..., extras_subset=...) and r4.fold_data by r5.fold_data_any; selection rules unchanged; write files with r5.save_preds."
+    },
+    "freeze_checks": "fold_data_any == r4.fold_data and extended_fold_any(tau=None) == r4.extended_fold for all targets/schemes/folds; stack_with_step4_G(ridge_full_T) reproduces Reduced_T_Gext to 4.4e-16; tau_strict() = 0.3696 reproduces step4 strict extras per genetic fold (866, 902, 882, 802, 871)."
+  },
+  "environment": {
+    "maize-ml": {
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.2",
+      "optuna": "5.0.0",
+      "scipy": "1.17.1"
+    },
+    "maize-dl": {
+      "torch": "2.14.1+cpu",
+      "note": "fork of maize-ml + PyTorch CPU (PyPI wheel); GPU not accessible"
+    }
+  },
+  "inherited_from_step4": [
+    "CUBIC 390 analysis lines; random and genetic (Ward-25) 5-fold outer x 3-fold inner partitions (cubic()['parts'])",
+    "L1 labels (order-spline residuals fitted on outer-training rows)",
+    "frozen T preprocessing r4.prep_T",
+    "Ward-50 cluster-bootstrap weights, B = 10,000 (r3c.weights)",
+    "989 extended lines and grm_1379; frozen tau 0.6773 (95th percentile)"
+  ],
+  "keep_G_rule": "Every new CUBIC prediction model is evaluated as a G+T NNLS stack that includes GBLUP-ext and RKHS-ext components (step4 GE4/GE5 definitions and selection rules). T-only versions are reference only.",
+  "reference_models": {
+    "GT_reference": "Reduced_T_Gext (step4 reduced stack; r5.ref_preds('GT', ...))",
+    "T_baseline": "ridge_full_T (r5.ref_preds('T', ...))"
+  },
+  "decision_rule": "improvement = Holm p < 0.05 AND dR2 >= 0.01 AND CI lower bound > 0; worse = CI upper bound < 0; otherwise no clear change (r5.contrast_table). Holm is applied within each named family below.",
+  "seed": 20261011,
+  "threads": {
+    "pretrain": 6,
+    "relatedness": 4,
+    "sucrose": 2,
+    "panel": 6,
+    "external": 2
+  },
+  "output_root": "maize_project/reports/step5_20261010",
+  "required_outputs_per_track": [
+    "Results description.md (Chinese; deviations listed at the top)",
+    "metrics_all.csv",
+    "contrasts.csv (dR2, CI, p, family_test, p_holm, verdict)",
+    "preds/ in the standard format (r5.save_preds)",
+    "figure(s) png + pdf rendered with the figure-style skill",
+    "summary.json"
+  ],
+  "data_acquisition_policy": "Request network access when a needed domain is blocked and wait for the user's decision. Stop and report an estimate before any single source exceeds 20 GB or 6 h of download/processing. Never substitute synthetic or simulated data for unavailable real data (simulation is allowed only where this protocol names it, e.g. label-noise experiments). Store external downloads under data/cubic\\external\\<track>.",
+  "tracks": {
+    "A_pretrain": {
+      "folder": "pretrain",
+      "sources": {
+        "primary": "EBI Expression Atlas: every Zea mays experiment (baseline and differential) with gene-level TPM/FPKM tables keyed by B73 v5 IDs (Zm00001eb...), ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/",
+        "in_project": "WiDiv 653 leaf RNA-seq (same 39,756 transcripts; log1p TPM) and WiDiv 26-metabolite labels",
+        "optional_if_access_granted": "282-panel 7-tissue expression (Kremling et al. 2018, CyVerse); sorghum and rice expression mapped through one-to-one orthologs (secondary arm only)",
+        "excluded": "Any experiment containing the CUBIC leaf RNA-seq (e.g. PRJNA597703) or CUBIC lines; CUBIC expression is never used for pretraining or encoder selection"
+      },
+      "features": "B73 v5 genes present in the CUBIC T matrix (transcript -> gene), measured in >= 80% of pretraining samples; log1p(TPM) (FPKM converted to TPM per sample); per-experiment gene-wise z-scores; CUBIC standardised with outer-training statistics only.",
+      "encoders": {
+        "P1": "PCA on the pretraining corpus, k = min(256, components explaining 90% variance)",
+        "P2": "denoising autoencoder, encoder [1024, d], d in {64, 128, 256}, masking noise in {0.2, 0.5}, Adam lr 1e-3, weight decay 1e-5, batch 256, <= 200 epochs, early stopping; selection by reconstruction MSE on 10% of experiments held out",
+        "P3": "multi-task MLP pretrained on WiDiv (inputs WiDiv T in the same gene space, hidden [512, d], d in {64, 128}; outputs WiDiv L1 labels of the 26 metabolites with masked loss), selection by 5-fold CV loss within WiDiv"
+      },
+      "transfer": "Freeze input and hidden layers; embedding = last hidden layer. Output layer = ridge regression on standardised embeddings; alpha in FINE_ALPHAS by pooled inner 3-fold MSE (frozen rule); inner OOF + outer predictions saved (families PT1_T, PT2_T, PT3_T); G+T stacks PT1_GT, PT2_GT, PT3_GT via r5.stack_with_step4_G.",
+      "primary_tests": {
+        "family": "A_primary",
+        "n": 12,
+        "tests": "PT2_GT and PT3_GT vs Reduced_T_Gext for D-glucose, Fructose, D-malic acid x random, genetic"
+      },
+      "secondary_tests": {
+        "family": "A_secondary",
+        "tests": "PT1_GT vs Reduced_T_Gext (6); PT1_T, PT2_T, PT3_T vs ridge_full_T (18)"
+      },
+      "exploratory": "Trans-Aconitic acid and Sucrose; corpus variants (Atlas + WiDiv; + 282 panel; + orthologs)"
+    },
+    "B_relatedness": {
+      "folder": "relatedness",
+      "B1_direct_test": {
+        "family": "B1",
+        "n": 3,
+        "label": "post hoc (point estimates were seen in step4)",
+        "test": "genetic scheme: Reduced_T_Gext (tau 0.6773) minus Reduced_T_Gext_strict (tau_strict = 0.3696) for D-glucose, Fructose, D-malic acid (r5.contrast on the step4 files)"
+      },
+      "B2_dose_response": {
+        "family": "B2",
+        "grid": [
+          0.2,
+          0.3,
+          "tau_strict (0.3696)",
+          0.45,
+          0.55,
+          "tau_frozen (0.6773)",
+          "inf"
+        ],
+        "method": "genetic scheme, 5 targets: refit GE4 and GE5 with extended_fold_any(tau), stack with ridge_full_T (r5.stack_any); record n_extra per fold and R2; trend = Spearman between grid rank and R2 within each bootstrap replicate (frozen weights) -> 95% CI; per-line Spearman between max relationship to the training set (a390 + allowed extras) and squared-error reduction of G+T vs T"
+      },
+      "B3_learning_curve": {
+        "family": "descriptive",
+        "method": "random and genetic schemes, frozen tau; m in {0, 125, 250, 500, 750, 989} extras sampled uniformly (seeded, 5 repeats for 0 < m < 989); G refit and stacked; fit R2(m) = R2_T + c * N/(N + M) with N = training lines; projections for +500, +1,000, +2,000 lines with repeat-bootstrap intervals, labelled as model-based extrapolation"
+      },
+      "B4_exploratory": "tau = inf in the genetic scheme; multi-trait GBLUP over the 5 targets on grm_1379 stacked with ridge_full_T; unadjusted contrasts vs Reduced_T_Gext"
+    },
+    "C_sucrose": {
+      "folder": "sucrose",
+      "inference": "descriptive with bootstrap or likelihood CIs; no Holm family",
+      "C1": "variance decomposition of sucrose vs glucose, fructose, malic, aconitic: CUBIC 1,379 and 390 lines and WiDiv 653 lines (SNP h2 on order-adjusted labels; variance explained by sample order, flowcell, MS batch)",
+      "C2": "measurement and sampling signals: QC/replicate injections in ST003797 if available; sucrose-hexose residual coupling; hexose:sucrose ratio h2; distribution, detection limits and missingness; relation to sample order",
+      "C3": "ML ceilings: Daetwyler expected R2 from h2, N and Me (Me = 1/var of off-diagonal GRM) vs observed G-only and G+T R2 across the 20 matched metabolites; N needed for sucrose to reach R2 0.05 and 0.10; label-noise simulation (degrade glucose labels to sucrose-level h2); T predictions vs sample order",
+      "C4": "biology literature with verified DOIs (diurnal sucrose dynamics in maize source leaves, SPS/SuSy/invertase post-translational control, phloem loading, source-sink, environment, sucrose h2 elsewhere)"
+    },
+    "D_panel": {
+      "folder": "panel",
+      "metabolites": "the 20 matched metabolites in cubic()['Y'] (Tyrosine excluded: 100% missing)",
+      "models": "panel_T5_ridge (ridge_full_T pipeline with r5.t5_hook); panel_GE4 and panel_GE5 (GE4/GE5 per metabolite with extended_fold_any, frozen tau); panel_T5_GT = NNLS(panel_T5_ridge, panel_GE4, panel_GE5); deployment variants without technical hooks: panel_T_ridge and panel_GT",
+      "h2": "SNP h2 on the 390 lines (REML on the a390 GRM block, labels residualised on the order spline using all 390), 95% CI; secondary: h2 on 1,379 lines",
+      "primary_tests": {
+        "family": "D_primary",
+        "n": 4,
+        "tests": "Spearman rho(h2, R2) across the 20 metabolites for panel_T5_ridge and panel_T5_GT x random, genetic",
+        "inference": "one-sided permutation p over metabolite labels (10,000 permutations); 95% CI from a Ward-50 cluster bootstrap of lines (B = 500) with h2 re-estimated by Haseman-Elston regression and R2 from the bootstrap weights; supported = Holm p < 0.05 AND CI lower bound > 0"
+      },
+      "secondary": "R2/h2 ratios; rho(h2, G+T gain over T); extension to all CUBIC metabolites with < 20% missing; WiDiv 20 metabolites (T and, if WiDiv G is available, G+T)",
+      "D3_mlp_t5": {
+        "family": "D3",
+        "n": 20,
+        "tests": "NN1 and NN2 (step4 neural-track configurations and tuning) refit with r5.t5_hook vs the step4 NN1/NN2 predictions; 5 targets x 2 schemes; 'worse' = CI upper < 0"
+      },
+      "D4_deploy": "refit panel_GT (standard T, no technical hooks: flowcell/order are unavailable for new samples) on all data; extend the prediction script; flag metabolites whose T5 vs standard-T gap exceeds 0.05 R2"
+    },
+    "E_external": {
+      "folder": "external",
+      "search": "re-score the 20 E12 candidates (external_candidates.csv) for glucose/fructose/malate and for G-only, T-only and G+T use; new searches for maize populations with leaf primary metabolites plus genotypes and/or leaf RNA-seq (e.g. Riedelsheimer et al. 2012 PNAS / Nat Genet; Zhang et al. 2015 Plant Physiol NAM leaf C/N metabolism; Goodman-Buckler 282 panel)",
+      "usable_criteria": "per-line values public; >= 100 lines; leaf glucose, fructose, malate or sucrose measured; genotypes alignable to the CUBIC 90,256-marker grid or leaf RNA-seq quantifiable to the 39,756 B73 v5 transcripts; no line overlap with the CUBIC 1,379",
+      "metrics": "Pearson r and Spearman rho between predictions and measurements (different platforms -> no R2), line bootstrap CI (B = 2,000)",
+      "models": "frozen step4 deployable components that the data allow (G-only, T-only, G+T)"
+    }
+  }
+}

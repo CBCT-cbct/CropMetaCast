@@ -1,0 +1,66 @@
+{
+  "id": "protocol_step10_addendum_T8_model",
+  "parent_protocol_sha256": "da894afb6e1c0e18f3aa915853d08b93dedbf3658025ed13faaa6c67266a932c",
+  "fixed_at": "2026-10-24T23:04:53",
+  "status": "pre-specified before any task-8 model is fitted; uses the frozen step10 rules (partitions, L1 labels, bootstrap, Holm, contrast rule)",
+  "rationale": "advisor's point: T -> M skips the protein/enzyme layer. Earlier hard pathway aggregation was negative for sucrose (CUBIC 0/5 improvements; WiDiv worse). This task tests SOFT, nested priors that cannot do worse than full T by construction of the inner selection (lambda = 0 recovers full T)",
+  "inputs": {
+    "gene_target_distance_v2": {
+      "path": "maize_project/reports/step10_20261024/intermediate_layers/pathway_network/gene_target_distance.csv.gz",
+      "sha256": "c9a73a555a328676cbc15e62d1d8ec5810a66eec71144b732fac6399449e6af1",
+      "bytes": 1591550
+    },
+    "gene_reaction_edges_v2": {
+      "path": "maize_project/reports/step10_20261024/intermediate_layers/pathway_network/gene_reaction_edges.csv",
+      "sha256": "69f3efe9798ad33b524b002c5315f805493bbd9a53f7982dc4265ae6121bd1c1",
+      "bytes": 2225600
+    },
+    "compound_mapping_v2": {
+      "path": "maize_project/reports/step10_20261024/intermediate_layers/pathway_network/compound_mapping.csv",
+      "sha256": "c12caf707c7d8f4fe04e2654f5da5a5e8cae8a80283cd7d97f608fd202f2e49c",
+      "bytes": 10047
+    },
+    "pathway_checks_v2": {
+      "path": "maize_project/reports/step10_20261024/intermediate_layers/pathway_network/checks.json",
+      "sha256": "a053d2ddb3dc19b8ccc9e352ec2f2ba420f824bd73503a7ba8eb89873e35db7f",
+      "bytes": 16349
+    },
+    "biological_validation_panel": {
+      "path": "maize_project/reports/step10_20261024/intermediate_layers/pathway_network/biological_validation_panel.csv",
+      "sha256": "6286021b72d1d7ca3a94e10461251356a52c8b6ef79e97f66a31366d1509e2f5",
+      "bytes": 5243
+    },
+    "mrna_protein_concordance": {
+      "path": "maize_project/reports/step10_20261024/intermediate_layers/proteome/mrna_protein_concordance.csv",
+      "sha256": "2e881ffa8df6031fa452deb2cfad617eab42993daa18fb49775150b01a4afeb4",
+      "bytes": 261668
+    },
+    "jiang2019_table_S2_protein": {
+      "path": "data/cubic/external/step10/intermediate/proteome/R9-071/139955_1_supp_230491_phrhk9.xlsx",
+      "sha256": "da9c09a6d4c11669e5ebb0cf5e22b2282bf054f83722f366eb115f74f1a0ac75",
+      "bytes": 6594584
+    },
+    "jiang2019_table_S3_fpkm": {
+      "path": "data/cubic/external/step10/intermediate/proteome/R9-071/139955_1_supp_230492_phrhk9.xlsx",
+      "sha256": "7897a831fe651a58ca1595ff0fc3a97e7550a2c2e477600c59336b285885b293",
+      "bytes": 3340828
+    },
+    "amp_leaf_metabolites_r5": {
+      "path": "data/cubic/external/external/aligned/amp_long_pheno_pred.csv",
+      "sha256": "55b19542cdf53665f1337225c6e19b860ff5ad488204b2280bd9c2fb72468aa5",
+      "bytes": 2549671
+    }
+  },
+  "ec_rule_supplement": "before any fit, add edges with source = EC_rule from the EC numbers in gene_reaction_edges_v2: EC 3.2.1.26 -> d = 1 to sucrose, glucose, fructose; EC 2.7.1.1 -> d = 1 to glucose and fructose; EC 2.7.1.4 -> d = 1 to fructose; EC 5.3.3.7 (aconitate isomerase, if any gene) and EC 4.2.1.3 -> d = 1 to trans-aconitic acid; write ec_rule_edges.csv with sha256; d_final = min(d_network, d_EC_rule)",
+  "ratio_rule": "log2(Glc/Suc): d = min(d_glucose, d_sucrose); log2(Fru/Suc): min(d_fructose, d_sucrose); log2(Hex/Suc): min(d_glucose, d_fructose, d_sucrose)",
+  "weights": "w_path(g, t) = exp(-(d_final - 1)) for d_final <= 3, else 0 (genes without reactions 0); c_g = max(rho_g, 0) from mrna_protein_concordance (v5 one-to-one; genes absent -> 0)",
+  "model_T_prior": "ridge on standardised prepped T (r4.prep_T on training rows) with column scaling s_g = 1 + lambda_p * w_path(g, t) + lambda_c * c_g; lambda_p in {0, 1, 3, 10}, lambda_c in {0, 1, 3} and alpha in cc.ALPHAS chosen jointly on the frozen inner partitions with the ridge_full_T selection rule; lambda_p = lambda_c = 0 must reproduce the frozen ridge_full_T outer predictions (gate, max |diff| <= 1e-6)",
+  "model_GT_prior": "NNLS with intercept of {T_prior, GE4_gblup_ext, GE5_rkhs_ext} (Reduced_T_Gext recipe, r6.stack_any6 rule)",
+  "primary_families": {
+    "F8a_T_prior": "T_prior - ridge_full_T, 5 primary leaf targets x 2 schemes = 10 (Holm)",
+    "F8b_GT_prior": "GT_prior - Reduced_T_Gext, 10 (Holm)"
+  },
+  "secondary": "pathway-only (lambda_c = 0) and concordance-only (lambda_p = 0) variants; secondary leaf targets; frequency with which inner CV selects non-zero lambdas; BH",
+  "descriptive_AMP_leaf": "Jiang 2019 seedling-leaf T (Table S3, 84 lines) and P (Table S2) versus AMP seedling-leaf metabolites (amp_long_pheno_pred.csv, tissue seedling_leaf; glucose 69, fructose 58, malic acid 70, sucrose 69 overlapping lines): for genes quantified in both T and P with d_final <= 2 to the target, correlations of M with P_g and with T_g across lines (median |r|, paired bootstrap CI over lines, B = 2,000); concordance of these enzyme genes versus all genes; small ridge with leave-one-out CV of M on P features versus T features (same genes), R2 with bootstrap CI; descriptive only (n ~ 60-70; T/P and M from different plantings: genetic-level relationships only)",
+  "deferred": "genome-scale metabolic model flux features (iZMA6517, GRMZM ids) are deferred to step11 (needs a cobrapy environment, a GRMZM -> v5 mapping and E-Flux/iMAT for 390 lines)"
+}

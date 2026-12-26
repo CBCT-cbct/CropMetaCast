@@ -1,0 +1,19 @@
+{
+  "id": "protocol_step8_addendum_A1",
+  "fixed_at": "2026-10-23T13:12:40",
+  "parent_protocol_sha256": "152e40ae7a6925d1cce771727e9dc6cd329d620d63b06ba822fef5286830a0af",
+  "status": "post hoc (decided after the K_P1 results and an acquisition-time QC); exploratory addendum; the frozen K_P1/K_P2 results stay primary",
+  "reason": "QC on the seed GC-MS acquisition times (runstart.txt, 1,327 runs over 55 days): run day explains 37-74% of the variance of kernel free fatty acids (10-fold CV R2 of run-day means: oleic 0.40, linoleic 0.37, palmitic 0.60, linolenic 0.74) but <= 0.012 for sugars and amino acids; acquisition time is unrelated to the seed sample number (Spearman 0.011), so the frozen L1 (sample-number spline) does not address it.",
+  "label_L2": "for each target: raw log2 value minus shrunken run-day effects delta_d = sum_{i in d}(y_i - mean) / (n_d + 5), estimated on the training rows only (unseen days -> 0); then the frozen L1 sample-number spline fitted on the same rows; log2(Oleic/Linoleic) adjusted as a ratio; AA_index = mean of training-z-scored L2 levels of the 18 amino acids; evaluation labels use the full outer-training rows, as in the frozen B2 code",
+  "label_L2_all": "same steps fitted once on all lines (for REML h2 only)",
+  "analyses": [
+    "REML SNP h2 with profile CI (heritability_kernel.h2_fit) for all 68 kernel targets under L2_all",
+    "G prediction (fit_g GBLUP + RKHS, NNLS stack) with the frozen kernel partitions, tau filter and Ward-50 bootstrap weights, both schemes, all 68 targets",
+    "family K_A1: R2(G stack, L2) > 0 for the 9 primary targets x 2 schemes, Holm, absolute_predictability rule (post hoc)",
+    "descriptive: L2 vs L1 h2 and R2 per target (different label definitions; not a paired test)"
+  ],
+  "deployment_note": "run-day correction is label cleaning on training rows only; deployed models still predict from genotype alone and estimate the run-day-free genetic value",
+  "code": "kernel/scripts modules imported read-only (kernel_common, kernel_models, kernel_labels, heritability_kernel, statistics_kernel); new code in the session workspace",
+  "outputs": "maize_project/reports/step8_20261023/kernel_A1",
+  "seed": 20261023
+}

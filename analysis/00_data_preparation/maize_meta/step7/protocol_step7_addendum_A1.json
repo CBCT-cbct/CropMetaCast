@@ -1,0 +1,19 @@
+{
+  "addendum": "A1 to protocol_step7.json (sha256 38a1e0bb...); frozen by the project lead",
+  "fixed_at": "2026-10-21T20:35:03",
+  "trigger": "G7 (task 20261021-17) with the protocol LOCO LMM gave lambda_GC 1.92-2.05 for the six targets with h2 0.48-0.62 and 1.14 for sucrose (h2 0.15). The protocol says only 'flag lambda > 1.10'. The decision below was taken AFTER seeing the LOCO locus counts and top loci; it is a post hoc change and both analyses will be reported.",
+  "reasoning": "Under LOCO the tested chromosome's polygenic background is not in the kinship; in a population with extended LD (CUBIC: 24 founders) this can inflate test statistics and create many 'loci' even without large-effect variants. The full-kinship LMM (EMMAX/P3D with the full GRM, as commonly used in maize GWAS and in the CUBIC data paper) is conservative for such data.",
+  "primary_gwas_model": "full-GRM LMM: same phenotypes (L1_all), same GLS scan, kinship = full 1,379-line GRM including the tested chromosome; intercept only; same thresholds, clumping, intervals, liftover, p-gain rules and eQTL links as protocol G7",
+  "loco_status": "LOCO results (task 17) kept as a sensitivity analysis, interpreted against the polygenic-null simulations",
+  "diagnostics": {
+    "polygenic_null_simulation": "phenotypes y ~ N(0, h2*K + (1-h2)*I) with K = full GRM (Gower-scaled), h2 in {0.15, 0.55}, 20 replicates each, seed 20261021 + 1000*level + rep; run BOTH the LOCO and the full-GRM GWAS with identical code; report per replicate lambda_GC, min p, number of genome-wide loci after the frozen clumping",
+    "empirical_threshold_LOCO": "descriptive: the smallest of the 20 per-replicate min-p values at h2 = 0.55 (about a 5% family-wise level under the polygenic null)",
+    "ld_score_regression": "in-sample LD from the 1,379 lines: bias-corrected r2_adj = r2 - (1 - r2)/(n - 2), LD score = sum over markers on the same chromosome within +-1 Mb, +-5 Mb and whole chromosome; regress chi2 on LD score (weights 1/max(LD score, 1)), block-jackknife SE over 200 contiguous blocks; report intercept, slope and ratio (intercept - 1)/(mean chi2 - 1) for both models; descriptive because LDSC assumes an unstructured population"
+  },
+  "decision": {
+    "robust_loci": "loci genome-wide significant under the full-GRM model; these feed the eQTL links, the p-gain headline and the T7 integration",
+    "headline": "number of primary-ratio robust loci with p_gain > 20 (full-GRM p-values) that are not genome-wide significant for either single sugar within the interval",
+    "lambda_rule": "if the full-GRM lambda of a target still exceeds the 95th percentile of the full-GRM polygenic-null lambdas at the closest h2 level, flag that target as possibly confounded and also report a full-GRM + 3 PCs run for it"
+  },
+  "language": "LOCO loci that are not robust are reported only as sensitivity; no causal claims"
+}
